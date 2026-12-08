@@ -12,7 +12,7 @@ import dataMarkup from '@/legacy/site/legal/data/index.html?raw'
 import loginMarkup from '@/legacy/site/login/index.html?raw'
 import accountMarkup from '@/legacy/site/account/index.html?raw'
 import accountDevicesMarkup from '@/legacy/site/account/devices/index.html?raw'
-import accountLogsMarkup from '@/legacy/site/account/logs/index.html?raw'
+
 import accountSupportMarkup from '@/legacy/site/account/support/index.html?raw'
 import accountSettingsMarkup from '@/legacy/site/account/settings/index.html?raw'
 import dashboardMarkup from '@/legacy/dashboard/dashboard/index.html?raw'
@@ -171,11 +171,6 @@ const pages: Record<StaticPageName, PageConfig> = {
     markup: accountDevicesMarkup, sourcePath: '/_legacy/site/account/devices/index.html', routePath: '/account/devices',
     family: 'site',
     seo: { title: 'My devices | VoltGuard', description: 'View devices registered to your VoltGuard account.', path: '/account/devices/', robots: 'noindex,nofollow' },
-  },
-  accountLogs: {
-    markup: accountLogsMarkup, sourcePath: '/_legacy/site/account/logs/index.html', routePath: '/account/logs',
-    family: 'site',
-    seo: { title: 'My logs | VoltGuard', description: 'View uploaded VoltGuard device records.', path: '/account/logs/', robots: 'noindex,nofollow' },
   },
   accountSupport: {
     markup: accountSupportMarkup, sourcePath: '/_legacy/site/account/support/index.html', routePath: '/account/support',
