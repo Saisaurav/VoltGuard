@@ -158,7 +158,18 @@
 <style>
 :root{--bg:#12150b;--bg2:#181c10;--fg:#efe9d8;--muted:#a9a48f;--gold:#d6a65e;--green:#7fae45;--danger:#e0674a;--line:rgba(214,166,94,.25)}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-snap-type:y mandatory}
+@media (max-width: 767px) {
+  html,
+  body,
+  main {
+    scroll-snap-type: none !important;
+  }
+
+  section {
+    scroll-snap-align: none !important;
+    scroll-snap-stop: normal !important;
+  }
+}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 Inter,sans-serif}
 h1,h2,h3{font-family:Quicksand,sans-serif;font-weight:500;line-height:1.1;margin:0}
 a{color:inherit}
@@ -1128,6 +1139,19 @@ body:not(.entered) #hero{cursor:pointer}
 .validation-frame{background-size:cover,100% auto,cover;transition:border-color .35s ease,box-shadow .35s ease,background-position .9s cubic-bezier(.22,.61,.36,1),background-size .9s cubic-bezier(.22,.61,.36,1),transform .45s cubic-bezier(.2,.7,.25,1)}
 .validation-frame.is-pointer-panning{transition:transform .12s ease-out,border-color .35s ease,box-shadow .35s ease,background-position .9s cubic-bezier(.22,.61,.36,1),background-size .9s cubic-bezier(.22,.61,.36,1)}
 @media(hover:hover){.validation-frame:hover{background-size:cover,62.5% auto,cover;background-position:center,71% center,center}}
+
+@media (max-width: 767px) {
+  html,
+  body,
+  main {
+    scroll-snap-type: none !important;
+  }
+
+  section {
+    scroll-snap-align: none !important;
+    scroll-snap-stop: normal !important;
+  }
+}
 </style>
 <link rel="stylesheet" href="assets/transition.css">
 </head>
