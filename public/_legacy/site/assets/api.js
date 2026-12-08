@@ -1,9 +1,11 @@
-/* VoltGuard API boundary (Website A). Enquiries are stored in Firestore (collection "enquiries");
-   rules allow anyone to create one and nobody to read from the browser. Read them in the Firebase console. */
-window.VGApi = window.VGApi || {};
-window.VGApi.configured = true;
-window.VGApi.submitEnquiry = function (payload) {
-  if (!window.VGFire) return Promise.reject(new Error('NOT_CONFIGURED'));
-  var doc = Object.assign({}, payload, { createdAt: new Date(), status: 'new', page: location.pathname });
-  return window.VGFire.add('enquiries', doc).then(function () {});
+/* VoltGuard API boundary (Website A). Nothing here talks to a real backend yet.
+   INTEGRATION POINTS (replace when services exist; keep the function signatures):
+   - submitEnquiry(payload): POST to your form/email endpoint or API (HTTPS). Must resolve only on confirmed receipt.
+   - Auth (login, signup, reset, logout): use a managed auth provider. Never store passwords or tokens in localStorage.
+   - Devices / logs / tickets: authenticated API returning ONLY the signed-in customer's records (server-side isolation). */
+window.VGApi = {
+  configured: false,
+  submitEnquiry: function (payload) {
+    return Promise.reject(new Error('NOT_CONFIGURED'));
+  }
 };
