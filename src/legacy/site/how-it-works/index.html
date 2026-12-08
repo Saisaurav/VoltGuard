@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.gpteng.co/npm/tailwindcss/browser/4.2.4/dist/index.global.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<title>How VoltGuard Works | Prototype and safety</title>
+<script src="https://cdn.gpteng.co/npm/tailwindcss/browser/4.2.4/dist/index.global.js" integrity="sha384-v5YF9xS+gLRWdvrQ0u/WRbCkjSIH0NjHIPe8tBL1ZRrmI7PiSH6LLdzs0aAIMCuh" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="../assets/transition.css">
+<link rel="stylesheet" href="../assets/feature-pages.css">
+<script type="application/json" id="lovable-screen">{"screen_id":"how-it-works","screen_name":"How it works","version":3,"target_device":"desktop","fidelity":"detailed","width":1280,"height":832,"summary":"Every section is now a full 832px screen in the daytime sky. The steps section is redrawn as one full-width signal path: four large sky-blue line drawings (coil with field arcs, ESP32 chip, baseline/peak dial, LED bar with buzzer and OLED) joined by a glowing gold signal line, with big gold numerals, Quicksand titles and two-line explanations.","html":"","design_id":"voltguard-site","direction_id":"forest-gold","direction_name":"Forest gold","kit_version":1,"tab_ids":["product","applications","how","about","enquire"],"active_tab":"how","references":[{"attachment_id":"df94f076-ca8e-4854-adca-5820eefbb5c5","use":"match","note":"The current steps section, which is too small and empty and must be redone"}],"set":{"id":"c_2tpyqvvk:agent#00000000000442#tcb:HQGTTMLD","intent":"All four pages rebuilt as full-screen sections, with How it works' steps redone","position":1}}</script>
+</head>
+<body class="feature-page day-page how-page">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Inter:wght@400;500;600&display=swap');
+:root{--kit-bg:#12150b;--kit-surface:#181c10;--kit-text:#efe9d8;--kit-muted:#a9a48f;--kit-accent:#d6a65e;--kit-accent-text:#12150b;--kit-ok:#7fae45;--kit-danger:#e0674a;--kit-border:rgba(239,233,216,0.10);--kit-border-gold:rgba(214,166,94,0.30);--kit-radius:14px;--kit-radius-sm:8px;--kit-radius-pill:9999px;--kit-font-head:'Quicksand',sans-serif;--kit-font-body:'Inter',sans-serif}
+body{background:var(--kit-bg);color:var(--kit-text);font-family:var(--kit-font-body)}
+h1,h2,h3,.qs{font-family:var(--kit-font-head)}
+kit-part{display:contents}
+:root{--kit-dock-bottom:0px}
+</style>
+<div data-kit-shell class="feature-shell">
+<header class="feature-header">
+  <a class="feature-brand" href="../" aria-label="VoltGuard home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"></path><path d="M13 7l-3 6h4l-3 5"></path></svg>VoltGuard</a>
+  <nav class="feature-nav" id="feature-nav" aria-label="Main navigation">
+    <a href="../product/">Product</a><a href="../applications/">Applications</a><a href="../how-it-works/" aria-current="page">How it works</a><a href="../about/">About</a><a href="../enquire/">Enquire</a><a class="feature-login" href="../login/">Log in</a><a class="feature-nav-cta" href="../enquire/">Request a pilot</a>
+  </nav>
+  <button class="feature-menu-toggle" type="button" aria-expanded="false" aria-controls="feature-nav" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"></path></svg></button>
+</header>
+<main data-kit-content>
+<style>
+@keyframes sway{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+.sway{animation:sway 6s ease-in-out infinite}
+</style>
+<div class="relative overflow-hidden how-panels" style="background:linear-gradient(180deg,#12150b 0%,#19313b 8%,#254657 22%,#315c70 40%,#3b6974 60%,#254657 80%,#12150b 100%)">
+<div class="drift absolute left-[38%] top-[130px] w-[260px] h-[40px] rounded-full bg-[#cfe2ea]/[0.06]"></div>
+<div class="drift absolute left-[62%] top-[220px] w-[200px] h-[30px] rounded-full bg-[#cfe2ea]/[0.05]"></div>
+
+<section class="relative h-[832px] how-section how-hero feature-section">
+<span class="feature-sun" aria-hidden="true"></span>
+<svg class="absolute inset-0 w-full h-full" viewBox="0 0 1280 832" fill="none" stroke="#8fb6c9" stroke-width="1.5">
+<path d="M40 740H1240" stroke="rgba(143,182,201,.42)"></path>
+<path d="M90 740 130 200 170 740M100 610h60M108 490h44M116 370h28M130 200v-10M80 240h100M95 300h70M100 610l44-120M160 610l-44-120"></path>
+<path d="M1060 740V320M1040 340h40"></path>
+<rect x="1072" y="370" width="26" height="40" rx="4"></rect>
+<g class="sway" stroke="#cfe2ea" stroke-width="1.2"><path d="M80 240Q600 420 1040 340"></path><path d="M180 240Q620 440 1080 340"></path><path d="M95 300Q600 470 1040 340" stroke="rgba(143,182,201,.42)"></path></g>
+</svg>
+<div class="relative px-24 pt-[440px] max-w-[780px] how-hero-copy">
+<p class="text-xs tracking-[0.25em] text-[var(--kit-accent)] font-semibold uppercase">How it works</p>
+<h1 class="mt-4 text-[52px] leading-[1.08] font-bold" style="text-wrap:balance">From an invisible field to a warning you can hear.</h1>
+<p class="mt-5 text-[15px] text-[#cfe2ea]/80 max-w-[520px]">VoltGuard senses the 50 Hz field around live AC conductors and turns it into light and sound.</p>
+</div>
+</section>
+
+<section class="relative h-[832px] px-24 pt-24 flex flex-col how-section how-steps feature-section">
+<p class="text-xs tracking-[0.25em] text-[var(--kit-accent)] font-semibold uppercase">Signal path</p>
+<h2 class="mt-3 text-[40px] font-bold">Four steps, under a second.</h2>
+<svg class="mt-12 w-full h-[260px] how-signal" viewBox="0 0 1088 260" fill="none" stroke="#8fb6c9" stroke-width="1.5">
+<path d="M150 130H322M432 130H600M712 130H860" stroke="#d6a65e" stroke-width="6" opacity=".18"></path>
+<path d="M150 130H322M432 130H600M712 130H860" stroke="#d6a65e" stroke-width="2"></path>
+<circle cx="236" cy="130" r="4" fill="#d6a65e" stroke="none"></circle><circle cx="516" cy="130" r="4" fill="#d6a65e" stroke="none"></circle><circle cx="786" cy="130" r="4" fill="#d6a65e" stroke="none"></circle>
+<path d="M60 130h20"></path><path d="M80 130q8-30 16 0t16 0t16 0t16 0"></path><rect x="76" y="110" width="72" height="40" rx="8"></rect>
+<path d="M40 80q-30 50 0 100M24 64q-44 66 0 132" stroke="#cfe2ea" opacity=".6"></path>
+<rect x="332" y="70" width="90" height="120" rx="8"></rect><rect x="352" y="95" width="50" height="50" rx="4" stroke="#cfe2ea"></rect>
+<path d="M332 85h-12M332 105h-12M332 125h-12M332 145h-12M332 165h-12M422 85h12M422 105h12M422 125h12M422 145h12M422 165h12M362 165h30"></path>
+<circle cx="656" cy="130" r="56"></circle><circle cx="656" cy="130" r="20" stroke="#cfe2ea"></circle><path d="M656 130l30-30" stroke="#cfe2ea"></path>
+<path d="M610 160l-10 8M600 130h-12M610 100l-10-8M656 74V62M702 100l10-8M712 130h12"></path><path d="M702 160l12 10" stroke="#d6a65e" stroke-width="2.5"></path>
+<rect x="872" y="70" width="180" height="120" rx="8"></rect><rect x="888" y="82" width="148" height="30" rx="4" stroke="#cfe2ea"></rect>
+<path d="M892 165v-30M906 165v-30M920 165v-30M934 165v-30M948 165v-30M962 165v-30" stroke="#d6a65e" stroke-width="5"></path>
+<path d="M976 165v-30M990 165v-30M1004 165v-30M1018 165v-30" stroke-width="5" opacity=".35"></path>
+<circle cx="1030" cy="178" r="6"></circle><path d="M1064 110q12 20 0 40M1076 98q20 32 0 64" stroke="#cfe2ea" opacity=".6"></path>
+</svg>
+<div class="mt-10 grid grid-cols-4 gap-10 how-step-grid">
+<div><p class="qs text-[var(--kit-accent)] font-bold text-[40px] leading-none">01</p><h3 class="mt-3 text-[30px] font-bold">Sense</h3><p class="mt-2 text-[15px] leading-relaxed text-[#cfe2ea]/80">The antenna picks up the 50 Hz field around a live conductor, in any direction.</p></div>
+<div><p class="qs text-[var(--kit-accent)] font-bold text-[40px] leading-none">02</p><h3 class="mt-3 text-[30px] font-bold">Read</h3><p class="mt-2 text-[15px] leading-relaxed text-[#cfe2ea]/80">The ESP32 turns that signal into a number.</p></div>
+<div><p class="qs text-[var(--kit-accent)] font-bold text-[40px] leading-none">03</p><h3 class="mt-3 text-[30px] font-bold">Interpret</h3><p class="mt-2 text-[15px] leading-relaxed text-[#cfe2ea]/80">It&#39;s compared against your baseline and sensitivity; the peak is held.</p></div>
+<div><p class="qs text-[var(--kit-accent)] font-bold text-[40px] leading-none">04</p><h3 class="mt-3 text-[30px] font-bold">Alert</h3><p class="mt-2 text-[15px] leading-relaxed text-[#cfe2ea]/80">LED bar, rising tone and OLED tell you how strong the field is.</p></div>
+</div>
+</section>
+
+<section id="demo" class="relative h-[832px] px-40 flex flex-col justify-center how-section how-demo feature-section">
+<div class="how-video-copy"><p class="text-xs tracking-[0.25em] text-[var(--kit-accent)] font-semibold uppercase">Field demonstration</p><h2 class="mt-4 text-[40px] font-bold">From the lab to the field.</h2><p class="mt-4 text-[var(--kit-muted)] leading-relaxed">The IIT Kharagpur demonstration shows the prototype in a controlled test setting. It is not a certified voltage test.</p></div>
+<div class="how-video-wrap"><div class="feature-video-frame"><video controls playsinline preload="metadata" poster="../images/product/video-thumb-iitkgp.jpg" aria-label="VoltGuard prototype demonstration at IIT Kharagpur"><source src="../videos/voltguard-iitkgp-hv-lab.mp4" type="video/mp4">Your browser does not support HTML video.</video></div><p class="feature-video-caption">IIT Kharagpur prototype demonstration.</p></div>
+</section>
+
+<section class="relative h-[832px] flex flex-col items-center justify-center gap-10 how-section how-cta feature-section">
+<h2 class="text-[52px] font-bold">See it on your site.</h2>
+<a href="../enquire/?type=pilot" class="inline-flex items-center justify-center gap-2 bg-[var(--kit-accent)] text-[var(--kit-accent-text)] font-semibold px-7 py-3.5 rounded-full" data-kit="button-primary"><!--kit-slot-->Request a pilot<!--/kit-slot--></a>
+</section>
+</div></main><!--/kit-content-->
+</div>
+<script src="../assets/feature-pages.js" defer></script>
+</body>
+</html>

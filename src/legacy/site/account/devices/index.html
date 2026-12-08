@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>My devices | VoltGuard</title><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#12150b">
+<link rel="icon" href="../../assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css"><link rel="stylesheet" href="../../assets/portal.css"></head><body class="inner portal" data-page="devices"><a class="skip" href="#main">Skip to content</a>
+<nav class="side" aria-label="Account"><a class="logo" href="../../account/"><svg width="20" height="24" viewBox="0 0 20 24" aria-hidden="true"><path fill="none" stroke="#d6a65e" stroke-width="1.6" d="M10 1 19 4v7c0 6-4 10-9 12C5 21 1 17 1 11V4z"/><path d="M11 5 6 13h4l-1 6 5-8h-4z" fill="#d6a65e"/></svg>My account</a><a class="nl" href="../../account/">Overview</a><a class="nl" href="../../account/devices/" aria-current="page">My devices</a><a class="nl" href="../../account/logs/">My logs</a><a class="nl" href="../../account/support/">Support</a><a class="nl" href="../../account/settings/">Settings</a><span class="sp"></span><a class="sm" href="../../">← VoltGuard website</a><a class="sm" href="../../login/">Log out</a></nav>
+<main class="pmain" id="main"><h1>My devices</h1><p class="sub">Register a VoltGuard unit by serial number and see its status.</p>
+<div id="pageStatus"></div>
+<div id="devList-wrap">
+<section class="panel" aria-labelledby="rg-h"><h2 id="rg-h">Register a device</h2>
+  <form id="regForm" class="row" novalidate><div class="fld"><label for="serial">Serial number</label><input id="serial" name="serial" autocomplete="off" placeholder="Printed on the back of the unit"><div class="em">Enter 4 to 32 letters, numbers or hyphens.</div></div><div class="fld"><label for="devName">Name (optional)</label><input id="devName" maxlength="40" placeholder="e.g. Farm gate unit"></div><button class="btn p" type="submit">Register</button></form>
+  <p id="regMsg" role="status" aria-live="polite" class="muted"></p></section>
+<section class="panel" aria-labelledby="ls-h"><h2 id="ls-h">Your devices</h2><ul class="dl" id="devList"></ul></section></div>
+<div id="devDetail" hidden></div>
+</main><script src="../../assets/firebase-config.js"></script><script src="../../assets/vg-firebase.js"></script><script src="../../assets/api.js"></script><script src="../../assets/portal-api.js"></script><script src="../../assets/portal.js"></script></body></html>

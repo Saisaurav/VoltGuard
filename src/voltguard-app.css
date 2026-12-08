@@ -1,0 +1,400 @@
+.vgk {
+  position: fixed;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  transition: opacity .3s;
+  pointer-events: none;
+}
+
+.vgk-btn {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  height: 46px;
+  min-width: 46px;
+  padding: 0;
+  border: 1px solid var(--gold, #d6a65e);
+  border-radius: 23px;
+  background: #2b3216;
+  color: var(--gold, #d6a65e);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .4);
+  cursor: pointer;
+  font: 500 13px/1 Inter, sans-serif;
+  letter-spacing: .02em;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  transition: background .25s, box-shadow .25s;
+  pointer-events: auto;
+}
+
+.vgk-btn:hover,
+.vgk-btn[aria-expanded="true"] {
+  background: #353d1b;
+}
+
+.vgk-label {
+  display: block;
+  max-width: 0;
+  padding-left: 0;
+  overflow: hidden;
+  color: var(--fg, #efe9d8);
+  opacity: 0;
+  white-space: nowrap;
+  transition: max-width .35s cubic-bezier(.22, .8, .3, 1), opacity .25s, padding .35s cubic-bezier(.22, .8, .3, 1);
+}
+
+.vgk-icon {
+  display: grid;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+}
+
+.vgk-icon svg {
+  display: block;
+}
+
+@media (hover: hover) {
+  .vgk-btn:hover .vgk-label {
+    max-width: 110px;
+    padding-left: 18px;
+    opacity: 1;
+  }
+}
+
+.vgk-btn:focus-visible .vgk-label {
+  max-width: 110px;
+  padding-left: 18px;
+  opacity: 1;
+}
+
+.vgk-menu {
+  width: min(320px, calc(100vw - 40px));
+  padding: 6px;
+  transform: translateY(6px);
+  transform-origin: bottom right;
+  border: 1px solid var(--gold, #d6a65e);
+  border-radius: 14px;
+  background: #1a1f0e;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, .5);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .2s, transform .2s, visibility 0s .2s;
+  pointer-events: none;
+}
+
+.vgk-menu.open {
+  transform: none;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity .2s, transform .2s;
+  pointer-events: auto;
+}
+
+.vgk-menu a {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 11px 12px;
+  border-radius: 9px;
+  color: var(--fg, #efe9d8);
+  font: 500 14px/1.25 Inter, sans-serif;
+  text-decoration: none;
+}
+
+.vgk-menu a small {
+  color: var(--gold, #d6a65e);
+  font: 400 11.5px/1.3 Inter, sans-serif;
+  opacity: .8;
+  white-space: nowrap;
+}
+
+.vgk-menu a small::after {
+  content: " ›";
+}
+
+.vgk-head {
+  margin: 6px 12px;
+  color: var(--muted, #a9a48f);
+  font: 500 11px/1 Inter, sans-serif;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.vgk-sep {
+  margin: 6px 8px;
+  border: 0;
+  border-top: 1px solid var(--line, rgba(239, 233, 216, .14));
+}
+
+.vgk-menu a:hover,
+.vgk-menu a:focus-visible {
+  outline: none;
+  background: rgba(214, 166, 94, .12);
+  color: var(--gold, #d6a65e);
+}
+
+.vgk-menu a:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--gold, #d6a65e);
+}
+
+.vgk-menu a + a {
+  margin-top: 2px;
+}
+
+body.day .vgk-btn,
+body.day-page .vgk-btn {
+  border-color: var(--sky, #8fb6c9);
+  background: #16303c;
+}
+
+body.day .vgk-btn:hover,
+body.day .vgk-btn[aria-expanded="true"],
+body.day-page .vgk-btn:hover,
+body.day-page .vgk-btn[aria-expanded="true"] {
+  background: #1d3f4e;
+}
+
+#root,
+.legacy-document {
+  display: contents;
+}
+
+.app-public-footer {
+  display: block;
+  padding: clamp(44px, 7vw, 88px) clamp(20px, 5vw, 64px) 28px;
+  border-top: 1px solid rgba(214, 166, 94, .22);
+  background: #12150b;
+  color: #a9a48f;
+  font: 14px/1.6 Inter, Arial, sans-serif;
+}
+
+.app-footer-grid {
+  display: grid;
+  grid-template-columns: minmax(200px, 1.6fr) repeat(3, minmax(130px, 1fr));
+  gap: 30px;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.app-footer-grid h2 {
+  margin: 0 0 12px;
+  color: #efe9d8;
+  font: 600 15px/1.3 Quicksand, Arial, sans-serif;
+}
+
+.app-footer-grid a {
+  display: block;
+  margin: 7px 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.app-footer-grid a:hover,
+.app-footer-grid a:focus-visible {
+  color: #d6a65e;
+}
+
+.app-footer-grid .app-footer-brand {
+  color: #d6a65e;
+  font: 700 22px/1.2 Quicksand, Arial, sans-serif;
+}
+
+.app-footer-grid p {
+  max-width: 34ch;
+  margin: 12px 0 0;
+}
+
+.app-footer-safety {
+  max-width: 1280px;
+  margin: 30px auto 0;
+  padding-top: 20px;
+  border-top: 1px solid rgba(239, 233, 216, .12);
+}
+
+.app-access-notice {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  z-index: 2000;
+  width: min(680px, calc(100vw - 32px));
+  padding: 12px 16px;
+  transform: translateX(-50%);
+  border: 1px solid rgba(224, 120, 84, .55);
+  border-radius: 10px;
+  background: #241710;
+  color: #f0c7b5;
+  font: 500 14px/1.5 Inter, Arial, sans-serif;
+}
+
+.app-dashboard-signout {
+  position: fixed;
+  top: 12px;
+  right: 18px;
+  z-index: 1500;
+  padding: 8px 13px;
+  border: 1px solid rgba(214, 166, 94, .55);
+  border-radius: 999px;
+  background: #181c10;
+  color: #efe9d8;
+  cursor: pointer;
+  font: 600 13px Quicksand, Arial, sans-serif;
+}
+
+.app-dashboard-signout:disabled {
+  cursor: wait;
+  opacity: .7;
+}
+
+.app-page-load-error {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2100;
+  max-width: min(420px, calc(100vw - 32px));
+  padding: 12px 16px;
+  border: 1px solid rgba(224, 120, 84, .55);
+  border-radius: 10px;
+  background: #241710;
+  color: #f0c7b5;
+  font: 500 13px/1.5 Inter, Arial, sans-serif;
+}
+
+.app-auth-status {
+  min-height: 1.5em;
+}
+
+@media (max-width: 720px) {
+  .app-footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 18px;
+  }
+
+  .vgk {
+    right: max(14px, env(safe-area-inset-right));
+    bottom: max(14px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 420px) {
+  .app-footer-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vgk,
+  .vgk-btn,
+  .vgk-label,
+  .vgk-menu {
+    transition: none;
+  }
+}
+
+#problem .copy {
+  max-width: 62ch;
+}
+
+#problem .problem-intro {
+  max-width: 54ch;
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+#problem .prob-num {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  max-width: 54ch;
+  margin: 22px 0;
+}
+
+#problem .prob-num b {
+  flex: none;
+  color: var(--danger);
+  font: 600 38px/1 Quicksand, sans-serif;
+}
+
+#problem .prob-num span {
+  color: var(--fg);
+}
+
+#problem .problem-heading {
+  margin: 22px 0 6px;
+  color: var(--gold);
+  font: 600 19px/1.3 Quicksand, sans-serif;
+}
+
+#problem .problem-context {
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+
+#problem .problem-survey {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 18px;
+  margin: 8px 0 18px;
+  padding: 0;
+  list-style: none;
+}
+
+#problem .problem-survey li {
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+#problem .problem-survey strong {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--fg);
+  font: 600 23px/1.1 Quicksand, sans-serif;
+}
+
+#problem .problem-close {
+  margin-top: 18px;
+  color: var(--gold);
+  font: 600 18px/1.4 Quicksand, sans-serif;
+}
+
+#problem .src-note {
+  max-width: 58ch;
+  line-height: 1.45;
+}
+
+@media (max-width: 520px) {
+  #problem .problem-survey {
+    grid-template-columns: 1fr;
+  }
+
+  #problem .prob-num {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+
+/* No white flash between pages: dark base from the first paint, and the page body (plus the React footer) stays hidden until its stylesheets are in. */
+html,body{background:#12150b;color-scheme:dark}
+.legacy-document[data-pending]{visibility:hidden}
+.legacy-document:empty + .app-public-footer,
+.legacy-document[data-pending] + .app-public-footer{visibility:hidden}
+
+/* Page transitions: a smooth fade-out on click and a fade-in once the next page is styled and mounted.
+   StaticHtmlPage sets html[data-vg-leaving] before navigating and html[data-vg-enter] when the new page is revealed. */
+html[data-vg-leaving] body{opacity:0;transition:opacity 280ms cubic-bezier(.4,0,.2,1);pointer-events:none}
+html[data-vg-enter] body{animation:vg-enter 450ms cubic-bezier(.25,.1,.25,1) both}
+@keyframes vg-enter{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){html[data-vg-leaving] body{transition:none}html[data-vg-enter] body{animation:none}}

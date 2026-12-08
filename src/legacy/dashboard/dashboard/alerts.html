@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alerts & Events · VoltGuard Fleet Dashboard</title>
+<meta name="description" content="VoltGuard organisational fleet dashboard - Alerts & Events.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 24'%3E%3Cpath d='M10 1 19 4v7c0 6-4 10-9 12C5 21 1 17 1 11V4z' fill='%231f1d14' stroke='%23e0b25a' stroke-width='1.6'/%3E%3Cpath d='M11 5 6 13h4l-1 6 5-8h-4z' fill='%23e0b25a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/intro.css">
+<script src="js/intro.js"></script>
+</head>
+<body data-page="alerts">
+<aside id="sidebar"></aside>
+<div class="main">
+  <header id="topbar"></header>
+  <main class="content" id="content">
+
+    <section class="page-head">
+      <div>
+        <h1>Alerts &amp; Events</h1>
+        <p>Unusual readings, repeated detections and device issues, built from records uploaded after each sync.</p>
+      </div>
+      <div class="head-actions">
+        <button class="btn" id="exportBtn" type="button"><svg class="icon sm"><use href="#i-download"/></svg>Export CSV</button>
+        <button class="btn" id="bulkBtn" type="button"><svg class="icon sm"><use href="#i-tick"/></svg>Mark visible as reviewed</button>
+      </div>
+    </section>
+
+    <section class="stats s4" id="stats" aria-label="Alert summary"></section>
+
+    <article class="card" style="margin-bottom:16px">
+      <div class="card-head">
+        <div><h2>Alert timeline</h2><p id="tlSub">Alerts per day by severity.</p></div>
+        <div id="tlLegend"></div>
+      </div>
+      <div class="chart-box"><svg class="svg-chart" id="tlChart" role="img" aria-label="Alerts per day by severity"></svg></div>
+    </article>
+
+    <article class="card">
+      <div class="toolbar">
+        <div class="seg" id="sevSeg" role="group" aria-label="Severity">
+          <button type="button" data-v="" class="active">All</button>
+          <button type="button" data-v="critical">Critical</button>
+          <button type="button" data-v="warning">Warning</button>
+          <button type="button" data-v="info">Info</button>
+        </div>
+        <label for="fStatus" class="sr-only">Review status</label>
+        <select id="fStatus" class="select">
+          <option value="open">Open</option>
+          <option value="reviewed">Reviewed</option>
+          <option value="confirmed">Confirmed detections</option>
+          <option value="false">False alarms</option>
+          <option value="">Any status</option>
+        </select>
+        <label for="fRange" class="sr-only">Date</label>
+        <select id="fRange" class="select">
+          <option value="1">Last 24 hours</option>
+          <option value="7">Last 7 days</option>
+          <option value="30" selected>Last 30 days</option>
+          <option value="90">Last 90 days</option>
+        </select>
+        <label for="fDevice" class="sr-only">Device</label>
+        <select id="fDevice" class="select"><option value="">All devices</option></select>
+        <label for="fType" class="sr-only">Type</label>
+        <select id="fType" class="select"><option value="">All types</option></select>
+        <button class="btn btn-ghost" id="clearBtn" type="button"><svg class="icon sm"><use href="#i-x"/></svg>Clear</button>
+        <span class="count" id="count"></span>
+      </div>
+      <div class="table-scroll">
+        <table class="table">
+          <thead><tr><th style="padding-left:18px">Severity</th><th>Alert</th><th>Device</th><th>Site</th><th>Reading (raw units)</th><th>Time</th><th>Review status</th><th><span class="sr-only">Actions</span></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="pager"><span id="pageInfo"></span><div class="pager-btns" id="pagerBtns"></div></div>
+    </article>
+
+    <div class="alert-note" style="margin-top:14px">
+      <svg class="icon sm"><use href="#i-info"/></svg>
+      <span>Alerts are generated from history uploaded at sync, so they can arrive hours after a reading was logged. They are not live hazard warnings. Sites are tagged manually by operators; VoltGuard hardware has no GPS. Readings are electric-field intensity in raw units, not voltage.</span>
+    </div>
+
+    <footer class="page-foot">
+      <span>VoltGuard Fleet Dashboard</span>
+    </footer>
+  </main>
+</div>
+<div class="drawer-bg" id="drawerBg"></div>
+<aside class="drawer" id="drawer" aria-label="Alert detail" aria-hidden="true">
+  <div class="modal-head">
+    <div><h2 id="dTitle">Alert</h2><p id="dSub"></p></div>
+    <button class="icon-btn" type="button" id="dClose" aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="drawer-body" id="dBody"></div>
+  <div class="modal-foot">
+    <a class="btn" id="dOpen" href="#"><svg class="icon sm"><use href="#i-device"/></svg>Open device</a>
+    <button class="btn btn-primary" type="button" id="dSave"><svg class="icon sm"><use href="#i-tick"/></svg>Save review</button>
+  </div>
+</aside>
+<script src="../../site/assets/firebase-config.js"></script>
+<script src="../../site/assets/vg-firebase.js"></script>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+window.VG.ready.then(function () {
+  'use strict';
+  const V = window.VG, U = window.VGUI, G = window.VGC;
+  const { $, $$, esc, ic, toast, agoMs, num, fmtShort } = U;
+  const NOW = V.NOW.getTime(), PAGE = 15;
+  const SEVC = { critical: G.C.bad, warning: G.C.warn, info: G.C.info };
+  const qs = U.params;
+  const st = { sev: qs.get('sev') || '', status: qs.get('device') ? '' : 'open', range: qs.get('device') ? 90 : 30, device: qs.get('device') || '', type: '', page: 1 };
+  let all = V.alerts();
+
+  const devIds = [...new Set(all.map(a => a.device))].sort();
+  devIds.forEach(d => $('#fDevice').insertAdjacentHTML('beforeend', `<option value="${d}">${d}</option>`));
+  [...new Set(all.map(a => a.type))].sort().forEach(t => $('#fType').insertAdjacentHTML('beforeend', `<option value="${t}">${esc(t)}</option>`));
+  $('#fDevice').value = st.device; $('#fStatus').value = st.status; $('#fRange').value = String(st.range);
+  if (st.sev) $$('#sevSeg button').forEach(b => b.classList.toggle('active', b.dataset.v === st.sev));
+
+  const matchStatus = a => !st.status || (st.status === 'open' ? a.status === 'open' : st.status === 'reviewed' ? a.status === 'reviewed' : a.label === st.status);
+  const filtered = (ignoreSev) => all.filter(a => (ignoreSev || !st.sev || a.sev === st.sev) && matchStatus(a) && a.ms > NOW - st.range * 864e5 && (!st.device || a.device === st.device) && (!st.type || a.type === st.type));
+  const statusPill = a => a.status === 'open' ? `<span class="pill warn">${a.review === 'pending' ? 'Pending review' : 'Open'}</span>`
+    : a.label ? `<span class="pill ${a.label === 'confirmed' ? 'bad' : 'neutral'}">${a.review && V.REVIEW[a.review] && a.label === 'confirmed' ? esc(V.REVIEW[a.review].label) : V.LABELS[a.label]}</span>` : '<span class="pill ok">Reviewed</span>';
+  const siteName = s => s ? esc(V.siteById(s).name.split(' · ')[0]) : '<span class="faint">–</span>';
+
+  function renderStats() {
+    const r30 = all.filter(a => a.ms > NOW - 30 * 864e5);
+    const T = [
+      { k: 'critical', l: 'Critical, open', v: all.filter(a => a.sev === 'critical' && a.status === 'open').length, s: 'Unusual readings awaiting review', dot: G.C.bad },
+      { k: 'warning', l: 'Warnings, open', v: all.filter(a => a.sev === 'warning' && a.status === 'open').length, s: 'Sync, battery and repeat detections', dot: G.C.warn },
+      { k: 'info', l: 'Informational, open', v: all.filter(a => a.sev === 'info' && a.status === 'open').length, s: 'Firmware and signal quality', dot: G.C.info },
+      { k: 'confirmed', l: 'Confirmed detections', v: r30.filter(a => a.label === 'confirmed').length, s: 'Labelled in the last 30 days', dot: G.C.accent }
+    ];
+    $('#stats').innerHTML = T.map(t => `<button type="button" class="stat" data-k="${t.k}" style="text-align:left;cursor:pointer"><div class="stat-top"><i class="dot" style="background:${t.dot}"></i>${t.l}</div><strong>${t.v}</strong><small>${t.s}</small></button>`).join('');
+  }
+  $('#stats').addEventListener('click', e => {
+    const b = e.target.closest('[data-k]'); if (!b) return;
+    if (b.dataset.k === 'confirmed') { st.sev = ''; st.status = 'confirmed'; st.range = 30; }
+    else { st.sev = b.dataset.k; st.status = 'open'; }
+    syncControls(); st.page = 1; render();
+  });
+  function syncControls() {
+    $$('#sevSeg button').forEach(b => b.classList.toggle('active', b.dataset.v === st.sev));
+    $('#fStatus').value = st.status; $('#fRange').value = String(st.range); $('#fDevice').value = st.device; $('#fType').value = st.type;
+  }
+
+  function renderTimeline() {
+    const days = Math.max(st.range, 7), ps = G.periods('day', days);
+    const base = all.filter(a => (!st.device || a.device === st.device) && (!st.type || a.type === st.type));
+    const series = ['critical', 'warning', 'info'].filter(s => !st.sev || s === st.sev).map(s => ({ label: s[0].toUpperCase() + s.slice(1), color: SEVC[s], values: G.countIn(base.map(a => ({ ms: a.ms, sev: a.sev })), ps, a => a.sev === s) }));
+    $('#tlLegend').innerHTML = G.legend(series.map(s => ({ label: s.label, color: s.color }))).replace('legend-row', 'legend-row in');
+    $('#tlSub').textContent = `All alerts per day by severity (any status), last ${days} days${st.device ? ' · ' + st.device : ''}.`;
+    G.bars($('#tlChart'), { labels: ps.map(p => p.label), stacked: true, height: 150, series });
+  }
+
+  function render() {
+    all = V.alerts();
+    renderStats(); renderTimeline();
+    const list = filtered();
+    const pages = Math.max(1, Math.ceil(list.length / PAGE));
+    if (st.page > pages) st.page = pages;
+    const start = (st.page - 1) * PAGE, slice = list.slice(start, start + PAGE);
+    $('#rows').innerHTML = slice.length ? slice.map(a => `<tr class="alert-row" data-key="${esc(a.key)}" tabindex="0">
+        <td><span class="sev ${a.sev}"><i></i>${a.sev[0].toUpperCase() + a.sev.slice(1)}</span></td>
+        <td class="alert-title">${esc(a.type)}<small>${esc(a.title)}</small></td>
+        <td><a class="link" href="device-detail.html?id=${a.device}" data-stop>${a.device}</a><small class="muted" style="display:block;font-size:11.5px">${esc(a.team.replace(' Forest Division', ''))}</small></td>
+        <td>${siteName(a.site)}</td>
+        <td>${a.reading ? `<span class="${a.reading.adjusted >= V.HIGH_ADJ ? 'hi' : ''}" style="${a.reading.adjusted >= V.HIGH_ADJ ? 'color:var(--bad);font-weight:600' : ''}">${a.reading.raw}</span> <span class="muted">raw · adj ${a.reading.adjusted}</span>` : '<span class="faint">–</span>'}</td>
+        <td title="${U.fmtUTC(a.ms)} UTC">${agoMs(a.ms)}</td>
+        <td>${statusPill(a)}</td>
+        <td><div class="row-actions">${a.status === 'open' ? `<button class="btn sm" type="button" data-act="reviewed" data-stop>Mark reviewed</button>` : ''}<button class="icon-btn sm" type="button" aria-label="Open details">${ic('chevr', 'sm')}</button></div></td>
+      </tr>`).join('')
+      : `<tr class="empty-row"><td colspan="8">${st.status === 'open' ? 'No open alerts match these filters. Nice work.' : 'No alerts match these filters.'} <button class="link" type="button" id="emptyClear">Clear filters</button></td></tr>`;
+    $('#count').textContent = `${list.length} alert${list.length === 1 ? '' : 's'}`;
+    $('#pageInfo').textContent = list.length ? `Showing ${start + 1}–${start + slice.length} of ${list.length}` : 'No results';
+    let b = `<button type="button" data-p="${st.page - 1}" ${st.page === 1 ? 'disabled' : ''} aria-label="Previous page">‹</button>`;
+    const win = []; for (let p = 1; p <= pages; p++) if (p === 1 || p === pages || Math.abs(p - st.page) <= 1) win.push(p);
+    win.forEach((p, i) => { if (i && p - win[i - 1] > 1) b += '<button type="button" disabled>…</button>'; b += `<button type="button" data-p="${p}" class="${p === st.page ? 'active' : ''}">${p}</button>`; });
+    b += `<button type="button" data-p="${st.page + 1}" ${st.page === pages ? 'disabled' : ''} aria-label="Next page">›</button>`;
+    $('#pagerBtns').innerHTML = b;
+    const ec = $('#emptyClear'); if (ec) ec.addEventListener('click', clear);
+    const badge = $('#navAlertBadge'), crit = all.filter(a => a.sev === 'critical' && a.status === 'open').length;
+    if (badge) { badge.textContent = crit; badge.style.display = crit ? '' : 'none'; }
+  }
+
+  function setAlert(a, patch, msg) {
+    V.setAlert(a, patch);
+    V.audit(patch.label === 'confirmed' ? 'Alert labelled' : patch.label === 'false' ? 'Alert labelled' : 'Alert reviewed', `${a.device} · ${a.type}`, msg);
+  }
+
+  /* ---------- Row events ---------- */
+  $('#rows').addEventListener('click', e => {
+    if (e.target.closest('a[data-stop]')) return;
+    const act = e.target.closest('[data-act]'), tr = e.target.closest('tr[data-key]');
+    if (!tr) return;
+    const a = all.find(x => x.key === tr.dataset.key);
+    if (act) { e.stopPropagation(); setAlert(a, { status: 'reviewed' }, 'Marked as reviewed'); render(); toast(`${a.device} · ${a.type} marked as reviewed.`); return; }
+    openDrawer(a);
+  });
+  $('#rows').addEventListener('keydown', e => { const tr = e.target.closest('tr[data-key]'); if (tr && e.key === 'Enter') openDrawer(all.find(x => x.key === tr.dataset.key)); });
+  $('#pagerBtns').addEventListener('click', e => { const x = e.target.closest('button[data-p]'); if (x && !x.disabled) { st.page = +x.dataset.p; render(); } });
+  U.seg($('#sevSeg'), v => { st.sev = v; st.page = 1; render(); });
+  $('#fStatus').addEventListener('change', e => { st.status = e.target.value; st.page = 1; render(); });
+  $('#fRange').addEventListener('change', e => { st.range = +e.target.value; st.page = 1; render(); });
+  $('#fDevice').addEventListener('change', e => { st.device = e.target.value; st.page = 1; render(); });
+  $('#fType').addEventListener('change', e => { st.type = e.target.value; st.page = 1; render(); });
+  function clear() { Object.assign(st, { sev: '', status: 'open', range: 30, device: '', type: '', page: 1 }); syncControls(); U.replaceUrl('alerts.html'); render(); }
+  $('#clearBtn').addEventListener('click', clear);
+
+  $('#bulkBtn').addEventListener('click', () => {
+    const open = filtered().filter(a => a.status === 'open');
+    if (!open.length) { toast('There are no open alerts in the current view.'); return; }
+    if (!confirm(`Mark ${open.length} open alert${open.length === 1 ? '' : 's'} in this view as reviewed?`)) return;
+    open.forEach(a => V.setAlert(a, { status: 'reviewed' }));
+    V.audit('Alerts reviewed', `${open.length} alerts`, 'Bulk marked as reviewed');
+    render(); toast(`${open.length} alert${open.length === 1 ? '' : 's'} marked as reviewed.`);
+  });
+  $('#exportBtn').addEventListener('click', () => {
+    const list = filtered();
+    U.downloadCSV('voltguard-alerts.csv', [['severity', 'type', 'title', 'device_id', 'division', 'site', 'raw_field_intensity', 'adjusted', 'peak', 'timestamp_utc', 'status', 'label']]
+      .concat(list.map(a => [a.sev, a.type, a.title, a.device, a.team, a.site ? V.siteById(a.site).name : '', a.reading ? a.reading.raw : '', a.reading ? a.reading.adjusted : '', a.reading ? a.reading.peak : '', new Date(a.ms).toISOString(), a.status, a.label ? V.LABELS[a.label] : ''])));
+    V.audit('Alerts exported', `${list.length} alerts`, 'CSV');
+    toast(`Exported ${list.length} alerts to CSV.`);
+  });
+
+  /* ---------- Drawer ---------- */
+  let cur = null;
+  function openDrawer(a) {
+    if (!a) return;
+    cur = a;
+    $('#dTitle').innerHTML = `<span class="sev ${a.sev}" style="margin-right:8px"><i></i></span>${esc(a.type)}`;
+    $('#dSub').textContent = `${a.device} · ${U.fmtUTC(a.ms)} UTC`;
+    const dev = V.byId(a.device);
+    const isReading = !!a.rec;
+    const choice = a.label === 'confirmed' ? 'confirmed' : a.label === 'false' ? 'false' : a.status === 'reviewed' ? 'reviewed' : 'open';
+    $('#dBody').innerHTML = `
+      ${a.reading ? `<div class="big-read"><div><span>Raw reading</span><strong>${a.reading.raw}</strong></div><div><span>Adjusted</span><strong style="${a.reading.adjusted >= V.HIGH_ADJ ? 'color:var(--bad)' : ''}">${a.reading.adjusted}</strong></div><div><span>Peak</span><strong>${a.reading.peak}</strong></div></div>` : ''}
+      <p style="font-size:13px;color:var(--text-2)">${esc(a.title)}</p>
+      <div class="kv">
+        <div><span>Device</span><strong><a class="link" href="device-detail.html?id=${a.device}">${a.device}</a></strong></div>
+        <div><span>Assigned to</span><strong>${esc(dev ? dev.assignedTo : '–')}</strong></div>
+        <div><span>Division</span><strong>${esc(a.team)}</strong></div>
+        <div><span>Severity</span><strong class="sev ${a.sev}" style="font-size:13px"><i></i>${a.sev}</strong></div>
+        <div class="full"><span>Site</span><strong>${a.site ? esc(V.siteById(a.site).name) + ' <span class="muted">(tagged manually)</span>' : '<span class="muted">Not tagged</span>'}</strong></div>
+        ${a.reading ? `<div><span>Baseline</span><strong>${a.reading.baseline}</strong></div><div><span>Sensitivity</span><strong>${esc(a.reading.mode)}</strong></div>` : ''}
+      </div>
+      <div class="section-label">Review</div>
+      <div class="review-opts" id="rvOpts">
+        ${[['open', 'Open'], ['reviewed', 'Reviewed, no action'], ['confirmed', 'Confirmed detection'], ['false', 'False alarm']].map(o => `<label class="${choice === o[0] ? 'on' : ''}"><input type="radio" name="rv" value="${o[0]}" ${choice === o[0] ? 'checked' : ''}>${o[1]}</label>`).join('')}
+      </div>
+      ${isReading ? `<div class="fld" id="kindFld" style="${choice === 'confirmed' ? '' : 'display:none'}"><label for="kind">What was found</label><select id="kind" class="select"><option value="fence" ${a.review === 'fence' ? 'selected' : ''}>Illegal electric fence</option><option value="conductor" ${a.review === 'conductor' ? 'selected' : ''}>Live conductor / overhead line</option></select></div>
+        <div class="fld"><label for="dNote">Operator note</label><textarea id="dNote" maxlength="400" placeholder="What was found at this spot? Who checked it?">${esc(a.note || '')}</textarea><div class="hint">Labels record a person's judgement for reports. They are not automatic conclusions.</div></div>` : ''}`;
+    $$('#rvOpts input').forEach(i => i.addEventListener('change', () => {
+      $$('#rvOpts label').forEach(l => l.classList.toggle('on', l.contains(i) && i.checked));
+      const kf = $('#kindFld'); if (kf) kf.style.display = i.value === 'confirmed' ? '' : 'none';
+    }));
+    $('#dOpen').setAttribute('href', `device-detail.html?id=${a.device}`);
+    $('#drawer').classList.add('open'); $('#drawer').setAttribute('aria-hidden', 'false'); $('#drawerBg').classList.add('open');
+  }
+  function closeDrawer() { $('#drawer').classList.remove('open'); $('#drawer').setAttribute('aria-hidden', 'true'); $('#drawerBg').classList.remove('open'); cur = null; }
+  ['#dClose', '#drawerBg'].forEach(s => $(s).addEventListener('click', closeDrawer));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && cur) closeDrawer(); });
+  $('#dSave').addEventListener('click', () => {
+    if (!cur) return;
+    const v = ($('#rvOpts input:checked') || {}).value || 'open';
+    if (cur.rec) {
+      const review = v === 'open' ? 'pending' : v === 'reviewed' ? 'reviewed' : v === 'false' ? 'false' : $('#kind').value;
+      V.setReview(cur.rec, { review, note: $('#dNote').value.trim() });
+      V.audit(v === 'confirmed' || v === 'false' ? 'Alert labelled' : 'Alert reviewed', `${cur.device} · ${cur.type}`, `Set to “${V.REVIEW[review].label}”`);
+    } else {
+      setAlert(cur, { status: v === 'open' ? 'open' : 'reviewed', label: v === 'confirmed' || v === 'false' ? v : null }, v === 'open' ? 'Reopened' : `Set to ${v}`);
+    }
+    toast(`${cur.device} · ${cur.type} saved.`);
+    closeDrawer(); render();
+  });
+
+  render();
+  G.watch(renderTimeline);
+});
+</script>
+</body>
+</html>

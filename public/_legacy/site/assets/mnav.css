@@ -1,0 +1,15 @@
+:root{--gold:#d6a65e;--line:rgba(214,166,94,.25);--fg:#efe9d8}
+/* mobile menu (shared with homepage) */
+.mnav-btn{display:none;background:none;border:1px solid var(--line);border-radius:8px;width:42px;height:42px;color:var(--gold);cursor:pointer;place-items:center}
+.mnav{display:none}
+@media (max-width:900px){
+  nav .links a:not(.btn){display:none}
+  nav .links .btn.acct{display:none}
+  .mnav-btn{display:grid;margin-left:12px}
+  .mnav{position:fixed;inset:0 0 auto 0;top:0;z-index:60;background:#12150b;padding:78px 24px 28px;border-bottom:1px solid var(--gold);display:none;flex-direction:column;gap:4px;max-height:100vh;overflow:auto}
+  .mnav.open{display:flex}
+  .mnav a{text-decoration:none;color:var(--fg);padding:13px 4px;font:500 18px Quicksand,sans-serif;border-bottom:1px solid var(--line)}
+  .mnav a[aria-current="page"]{color:var(--gold)}
+  .mnav-x{position:fixed;top:14px;right:18px;z-index:61;display:none}
+  .mnav.open ~ .mnav-x{display:grid}
+}

@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Map · VoltGuard Fleet Dashboard</title>
+<meta name="description" content="VoltGuard organisational fleet dashboard - Map.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 24'%3E%3Cpath d='M10 1 19 4v7c0 6-4 10-9 12C5 21 1 17 1 11V4z' fill='%231f1d14' stroke='%23e0b25a' stroke-width='1.6'/%3E%3Cpath d='M11 5 6 13h4l-1 6 5-8h-4z' fill='%23e0b25a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/intro.css">
+<script src="js/intro.js"></script>
+</head>
+<body data-page="map">
+<aside id="sidebar"></aside>
+<div class="main">
+<header id="topbar"></header>
+<main class="content" id="content">
+
+<section class="page-head">
+<div>
+<h1>Map</h1>
+<p>Your institution's own map image with location markers placed by hand. Operators pick one of these locations on the device before measuring.</p>
+</div>
+<div class="head-actions">
+<div class="select-wrap" id="mapPickWrap" hidden>
+<svg class="icon sm"><use href="#i-layers"/></svg>
+<label for="mapPick" class="sr-only">Map</label>
+<select id="mapPick" class="select"></select>
+</div>
+<div class="select-wrap">
+<svg class="icon sm"><use href="#i-calendar"/></svg>
+<label for="fRange" class="sr-only">Period</label>
+<select id="fRange" class="select"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="365">Last 12 months</option></select>
+</div>
+<button class="btn" type="button" id="aliasBtn" hidden><svg class="icon sm"><use href="#i-assign"/></svg>Aliases</button>
+<div class="dd" data-dd id="mapMenu" hidden>
+<button class="btn" type="button" data-dd-toggle aria-haspopup="menu"><svg class="icon sm"><use href="#i-more"/></svg>Map image</button>
+<div class="dd-menu" role="menu">
+<button class="dd-item" type="button" role="menuitem" data-act="upload"><svg class="icon sm"><use href="#i-upload"/></svg>Upload another map</button>
+<button class="dd-item" type="button" role="menuitem" data-act="replace" data-need-map><svg class="icon sm"><use href="#i-sync"/></svg>Replace image</button>
+<button class="dd-item" type="button" role="menuitem" data-act="rename" data-need-map><svg class="icon sm"><use href="#i-edit"/></svg>Rename map</button>
+<div class="dd-sep"></div>
+<button class="dd-item" type="button" role="menuitem" data-act="delete" data-need-map style="color:var(--bad)"><svg class="icon sm"><use href="#i-trash"/></svg>Delete map</button>
+</div>
+</div>
+<button class="btn btn-primary" type="button" id="editBtn" hidden><svg class="icon sm"><use href="#i-edit"/></svg><span>Edit locations</span></button>
+</div>
+</section>
+
+<div class="note-bar bad" id="loadErr" hidden style="margin-bottom:14px"><svg class="icon sm"><use href="#i-alert"/></svg><span></span></div>
+
+<div class="map-layout">
+<div class="map-stage im-stage" id="stage">
+<div class="map-tools">
+<label for="fType" class="sr-only">Type</label>
+<select id="fType" class="select"><option value="">All types</option></select>
+<label for="fState" class="sr-only">Readings</label>
+<select id="fState" class="select">
+<option value="">All locations</option>
+<option value="unusual">Unusual readings in period</option>
+<option value="measured">Measured in period</option>
+<option value="unmeasured">Not measured in period</option>
+</select>
+<div class="seg" role="group" aria-label="Labels" style="background:rgba(24,28,16,.92)"><button type="button" id="labelsBtn" class="active" aria-pressed="true">Labels</button></div>
+</div>
+<div class="map-zoom"><button type="button" id="zIn" aria-label="Zoom in">+</button><button type="button" id="zOut" aria-label="Zoom out">−</button><button type="button" id="zReset" aria-label="Fit map"><svg class="icon sm"><use href="#i-target"/></svg></button></div>
+<div class="im-edit-banner" id="editBanner" hidden><svg class="icon sm"><use href="#i-edit"/></svg><span id="editBannerText">Click the map to add a location. Drag a marker to move it.</span><button class="btn sm" type="button" id="cancelPlace" hidden>Cancel</button></div>
+<div class="im-viewport" id="viewport" tabindex="0" aria-label="Institution map. Use the plus and minus buttons to zoom.">
+<div class="im-canvas" id="canvas"><img id="mapImg" alt="" draggable="false"><div class="im-markers" id="markers"></div></div>
+</div>
+<div class="im-state" id="stageState"></div>
+<div class="map-legend" id="legend"></div>
+<div class="map-flag" data-tip="This is an image your organisation uploaded. Markers were positioned by hand. VoltGuard devices have no GPS; each reading carries the location code the operator selected on the device.">INSTITUTION MAP · NOT GPS</div>
+</div>
+
+<aside class="card map-side">
+<div class="card-head"><div><h2 id="sideTitle">Locations</h2><p id="sideSub"></p></div><button class="icon-btn sm" id="sideBack" type="button" aria-label="Back to all locations" hidden><svg class="icon sm"><use href="#i-x"/></svg></button></div>
+<div id="sideTop" style="padding:0 18px 12px"></div>
+<div class="side-scroll" id="sideBody"></div>
+</aside>
+</div>
+
+<div class="alert-note" style="margin-top:14px">
+<svg class="icon sm"><use href="#i-info"/></svg>
+<span>The map is a reference picture uploaded by your organisation, with markers positioned by hand. It has no GPS coordinates. Each reading carries the location code the operator selected on the device at the time, and readings sync later. This is not real-time tracking of people or devices.</span>
+</div>
+<footer class="page-foot">
+<span>VoltGuard Fleet Dashboard</span>
+</footer>
+</main>
+</div>
+
+<!-- Upload / replace map image -->
+<div class="modal" id="uploadModal" role="dialog" aria-modal="true" aria-labelledby="upTitle">
+<div class="modal-bg" data-close></div>
+<form class="modal-box" id="uploadForm" novalidate>
+<div class="modal-head">
+<div><h2 id="upTitle">Upload institution map</h2><p id="upSub">A plan, site drawing or annotated photo of your area. It is only a reference for placing markers.</p></div>
+<button class="icon-btn" type="button" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+</div>
+<div class="modal-body">
+<div class="fld" id="fldMapName" style="margin-bottom:14px">
+<label for="upName">Map name <em>*</em></label>
+<input id="upName" maxlength="80" placeholder="e.g. Forest Range North, Machine Hall">
+<div class="msg">Give the map a name.</div>
+</div>
+<label class="drop" id="upDrop" for="upFile">
+<input type="file" id="upFile" accept="image/png,image/jpeg,image/webp">
+<svg class="icon" style="color:var(--accent)"><use href="#i-upload"/></svg>
+<div><strong>Choose an image</strong> or drop it here</div>
+<div class="muted" id="upFileName" style="font-size:12px;margin-top:4px">PNG, JPEG or WebP, up to 10 MB</div>
+</label>
+<img id="upPreview" class="im-preview" alt="Preview of the selected map image" hidden>
+<div class="note-bar" id="upAspect" hidden style="margin-top:12px"><svg class="icon sm"><use href="#i-info"/></svg><span></span></div>
+<div class="im-progress" id="upProgress" hidden><i></i></div>
+<div class="fld err" id="upErr" hidden style="margin-top:10px"><div class="msg"></div></div>
+</div>
+<div class="modal-foot">
+<button class="btn" type="button" data-close>Cancel</button>
+<button class="btn btn-primary" type="submit" id="upSubmit"><svg class="icon sm"><use href="#i-upload"/></svg><span>Upload</span></button>
+</div>
+</form>
+</div>
+
+<!-- Rename map -->
+<div class="modal" id="renameModal" role="dialog" aria-modal="true" aria-labelledby="rnTitle">
+<div class="modal-bg" data-close></div>
+<form class="modal-box" id="renameForm" novalidate>
+<div class="modal-head"><div><h2 id="rnTitle">Rename map</h2></div><button class="icon-btn" type="button" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button></div>
+<div class="modal-body"><div class="fld" id="fldRename"><label for="rnName">Map name <em>*</em></label><input id="rnName" maxlength="80"><div class="msg">Give the map a name.</div></div></div>
+<div class="modal-foot"><button class="btn" type="button" data-close>Cancel</button><button class="btn btn-primary" type="submit">Save</button></div>
+</form>
+</div>
+
+<!-- Aliases -->
+<div class="modal" id="aliasModal" role="dialog" aria-modal="true" aria-labelledby="alTitle">
+<div class="modal-bg" data-close></div>
+<div class="modal-box wide">
+<div class="modal-head">
+<div><h2 id="alTitle">Location aliases</h2><p>Old or mistyped codes that should count as a real location. Devices and readings using an alias are matched to its target.</p></div>
+<button class="icon-btn" type="button" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+</div>
+<div class="modal-body">
+<form id="aliasForm" class="form-grid" novalidate style="grid-template-columns:1fr 1fr 1.3fr auto;align-items:end">
+<div class="fld" id="fldAlias"><label for="alCode">Alias code <em>*</em></label><input id="alCode" maxlength="32" class="mono" placeholder="e.g. POLE-1A"><div class="msg"></div></div>
+<div class="fld" id="fldTarget"><label for="alTarget">Means location <em>*</em></label><select id="alTarget"></select><div class="msg"></div></div>
+<div class="fld"><label for="alNote">Note</label><input id="alNote" maxlength="200" placeholder="Why this alias exists"></div>
+<button class="btn btn-primary" type="submit" style="margin-bottom:1px"><svg class="icon sm"><use href="#i-plus"/></svg>Add</button>
+</form>
+<div class="table-scroll" style="margin-top:16px"><table class="table"><thead><tr><th>Alias</th><th>Resolves to</th><th>Note</th><th></th></tr></thead><tbody id="aliasRows"></tbody></table></div>
+<p class="muted" style="font-size:12px;margin-top:10px">Re-linking historical readings that used an alias is done from the Unmatched locations section (next update).</p>
+</div>
+</div>
+</div>
+
+<!-- Generic confirmation -->
+<div class="modal" id="confirmModal" role="alertdialog" aria-modal="true" aria-labelledby="cfTitle" aria-describedby="cfBody">
+<div class="modal-bg" data-close></div>
+<div class="modal-box">
+<div class="modal-head"><div><h2 id="cfTitle"></h2></div><button class="icon-btn" type="button" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button></div>
+<div class="modal-body"><p id="cfBody" style="font-size:13px;color:var(--text-2);line-height:1.55"></p></div>
+<div class="modal-foot"><button class="btn" type="button" data-close>Cancel</button><button class="btn btn-danger" type="button" id="cfOk"></button></div>
+</div>
+</div>
+
+<script src="../../site/assets/firebase-config.js"></script>
+<script src="../../site/assets/vg-firebase.js"></script>
+<script src="js/locations.js"></script>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+window.VG.ready.then(function () {
+'use strict';
+const V = window.VG, U = window.VGUI, Lc = window.VGLoc, LOC = V.LOC;
+const { $, $$, esc, ic, agoMs, num, fmtUTC } = U;
+const NOW = V.NOW.getTime();
+const canEdit = LOC.canEdit(), canAdmin = LOC.canAdminMaps();
+const st = {
+  mapId: null, range: 30, type: '', state: '', labels: true,
+  sel: null,          // selected location code
+  mode: 'list',       // list | detail | form
+  edit: false,        // edit mode (Admin/Manager)
+  form: null,         // { isNew, data, errors }
+  placing: null,      // code of an existing location waiting for a click to be placed
+  pending: null,      // { x, y } for a new marker not yet saved
+  q: '', collapsed: new Set()
+};
+const view = { z: 1, tx: 0, ty: 0, bw: 0, bh: 0 };
+let imgToken = 0;
+
+/* ---------- small helpers ---------- */
+const typeColor = t => (Lc.TYPE[t] || Lc.TYPE.other).color;
+const locs = () => LOC.list({ includeInactive: true });
+const locMap = () => new Map(locs().map(l => [l.code, l]));
+const curMap = () => (st.mapId ? LOC.mapById(st.mapId) : null);
+function failMsg(err) { return (err && err.code) || (err && /permission|unavailable|failed-precondition/.test(err.message)) ? window.VGFire.message(err) : (err && err.message) || window.VGFire.message(err); }
+function busy(btn, on, label) {
+  if (!btn) return;
+  if (on) { btn.dataset.label = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="im-spin"></span>' + esc(label || 'Saving…'); }
+  else { btn.disabled = false; if (btn.dataset.label) btn.innerHTML = btn.dataset.label; }
+}
+function confirmBox(title, body, okLabel) {
+  return new Promise(res => {
+    $('#cfTitle').textContent = title; $('#cfBody').innerHTML = body; $('#cfOk').textContent = okLabel || 'Confirm';
+    const m = $('#confirmModal'); let done = false;
+    const finish = v => { if (done) return; done = true; $('#cfOk').removeEventListener('click', ok); obs.disconnect(); U.closeModal(m); res(v); };
+    const ok = () => finish(true);
+    $('#cfOk').addEventListener('click', ok);
+    const obs = new MutationObserver(() => { if (!m.classList.contains('open')) finish(false); });
+    obs.observe(m, { attributes: true, attributeFilter: ['class'] });
+    U.openModal('confirmModal');
+    setTimeout(() => $('#cfOk').focus(), 40);
+  });
+}
+
+/* ---------- reading statistics per location (actual records only) ---------- */
+function statsFor(code) {
+  const from = NOW - st.range * 864e5;
+  const recs = LOC.recordsAt(code);
+  const inRange = recs.filter(r => r.ms >= from);
+  const unusual = inRange.filter(r => r.unusual);
+  const s = LOC.stats(code);
+  const lastMs = recs.length ? recs[0].ms : (s && s.lastReadingAt) || null;
+  return { recs, inRange, unusual, lastMs, latest: recs[0] || null, devices: [...new Set(recs.map(r => r.deviceId))] };
+}
+function markerState(code) {
+  const s = statsFor(code);
+  return s.unusual.length ? 'unusual' : s.inRange.length ? 'measured' : 'unmeasured';
+}
+function passesFilter(l) {
+  if (st.type && l.type !== st.type) return false;
+  if (st.state) { const m = markerState(l.code); if (st.state === 'measured' ? m === 'unmeasured' : m !== st.state) return false; }
+  return true;
+}
+
+/* ---------- map image & view ---------- */
+function fit() {
+  const stage = $('#viewport').getBoundingClientRect(), m = curMap(), img = $('#mapImg');
+  const w = (m && m.width) || img.naturalWidth || 1600, h = (m && m.height) || img.naturalHeight || 1000, a = w / h;
+  view.bw = Math.min(stage.width, stage.height * a); view.bh = view.bw / a;
+  view.z = 1; view.tx = (stage.width - view.bw) / 2; view.ty = (stage.height - view.bh) / 2;
+  applyView();
+}
+function applyView() {
+  const c = $('#canvas');
+  c.style.width = view.bw + 'px'; c.style.height = view.bh + 'px';
+  c.style.transform = `translate(${view.tx}px,${view.ty}px) scale(${view.z})`;
+  c.style.setProperty('--z', view.z);
+}
+function zoomAt(f, px, py) {
+  const r = $('#viewport').getBoundingClientRect();
+  if (px == null) { px = r.width / 2; py = r.height / 2; }
+  const nz = Math.min(10, Math.max(1, view.z * f)), k = nz / view.z;
+  view.tx = px - (px - view.tx) * k; view.ty = py - (py - view.ty) * k; view.z = nz;
+  applyView();
+}
+function centerOn(l) {
+  if (l.x == null) return;
+  const r = $('#viewport').getBoundingClientRect();
+  if (view.z < 2.5) view.z = 2.5;
+  view.tx = r.width / 2 - l.x * view.bw * view.z; view.ty = r.height / 2 - l.y * view.bh * view.z;
+  applyView();
+}
+function stageState(html) { const el = $('#stageState'); el.innerHTML = html || ''; el.hidden = !html; $('#viewport').hidden = !!html; }
+function loadImage() {
+  const m = curMap(), token = ++imgToken, img = $('#mapImg');
+  if (!m) {
+    img.removeAttribute('src');
+    stageState(`<div class="empty-state"><span class="e-ico">${ic('map')}</span><h3>No institution map yet</h3>
+      <p>${canAdmin ? 'Upload a plan, site drawing or annotated photo of your area, then place your lines, poles and machines on it. You can also add locations without a map from the list.' : 'An administrator has not uploaded a map yet. Locations still appear in the list on the right.'}</p>
+      ${canAdmin ? `<button class="btn btn-primary" type="button" data-act="upload" style="margin-top:14px">${ic('upload', 'sm')}Upload map image</button>` : ''}</div>`);
+    return;
+  }
+  stageState(`<div class="empty-state"><span class="im-spin big"></span><p style="margin-top:10px">Loading map image…</p></div>`);
+  LOC.imageURL(m).then(url => new Promise((res, rej) => { img.onload = res; img.onerror = () => rej(new Error('The map image could not be displayed.')); img.src = url; }))
+    .then(() => { if (token !== imgToken) return; img.alt = 'Institution map: ' + m.name; stageState(''); fit(); drawMarkers(); })
+    .catch(err => { if (token !== imgToken) return; console.error(err);
+      stageState(`<div class="empty-state"><span class="e-ico">${ic('alert')}</span><h3>Map image unavailable</h3><p>${esc(failMsg(err))}</p><button class="btn" type="button" id="retryImg" style="margin-top:14px">Try again</button></div>`); });
+}
+
+/* ---------- markers ---------- */
+function drawMarkers() {
+  const m = curMap(); if (!m) { $('#markers').innerHTML = ''; return; }
+  const list = locs().filter(l => l.mapId === m.id && l.x != null && (l.active || st.edit) && passesFilter(l));
+  let html = list.map(l => {
+    const s = markerState(l.code);
+    return `<button type="button" class="im-mk t-${esc(l.type)} s-${s}${l.active ? '' : ' inactive'}${st.sel === l.code ? ' sel' : ''}" data-code="${esc(l.code)}"
+      style="left:${(l.x * 100).toFixed(3)}%;top:${(l.y * 100).toFixed(3)}%;--c:${typeColor(l.type)}" aria-label="${esc(l.name)} (${esc(l.code)}), ${esc(Lc.typeLabel(l.type))}">
+      <i></i>${st.labels ? `<span class="im-lbl">${esc(l.code)}</span>` : ''}</button>`;
+  }).join('');
+  if (st.pending) html += `<span class="im-mk pending" style="left:${st.pending.x * 100}%;top:${st.pending.y * 100}%"><i></i><span class="im-lbl">New</span></span>`;
+  $('#markers').innerHTML = html;
+}
+function drawLegend() {
+  const used = new Set(locs().filter(l => l.x != null).map(l => l.type));
+  const types = Lc.TYPES.filter(t => used.has(t.key));
+  $('#legend').innerHTML = types.map(t => `<span><i style="background:${t.color}"></i>${t.label}</span>`).join('') +
+    `<span><i style="background:transparent;box-shadow:0 0 0 2px var(--bad)"></i>Unusual reading in period</span><span><i style="background:transparent;border:1.5px dashed var(--faint)"></i>Not measured in period</span>`;
+  $('#legend').hidden = !curMap();
+}
+
+/* ---------- side panel ---------- */
+function side() {
+  $('#sideBack').hidden = st.mode === 'list';
+  if (st.mode === 'form') return sideForm();
+  if (st.mode === 'detail' && st.sel && LOC.byCode(st.sel)) return sideDetail();
+  st.mode = 'list'; st.sel = null; sideList();
+}
+function sideList() {
+  const all = locs(), m = curMap();
+  const active = all.filter(l => l.active), placed = active.filter(l => m && l.mapId === m.id && l.x != null);
+  const measured = active.filter(l => statsFor(l.code).inRange.length).length;
+  $('#sideTitle').textContent = 'Locations';
+  $('#sideSub').textContent = `${active.length} active · ${placed.length} on this map · ${measured} measured in the last ${st.range} days`;
+  $('#sideTop').innerHTML = `<div class="field-search"><svg class="icon sm"><use href="#i-search"/></svg><input id="locQ" type="search" placeholder="Search name or code" value="${esc(st.q)}" aria-label="Search locations"></div>
+    ${canEdit ? `<button class="btn sm" type="button" id="addLoc" style="margin-top:10px;width:100%">${ic('plus', 'sm')}Add location without a map position</button>` : ''}`;
+  const q = st.q.trim().toLowerCase();
+  const tree = Lc.flatTree(all), hasKids = new Set(all.filter(l => l.parentCode).map(l => l.parentCode));
+  const hidden = c => Lc.ancestors(c, all).some(a => st.collapsed.has(a));
+  const rows = tree.filter(({ loc }) => q ? (loc.code + ' ' + loc.name).toLowerCase().includes(q) : !hidden(loc.code)).map(({ loc, depth }) => {
+    const s = markerState(loc.code), unplaced = loc.x == null, other = !unplaced && (!m || loc.mapId !== m.id);
+    return `<div class="list-item im-row${loc.active ? '' : ' dim'}" style="padding-left:${14 + (q ? 0 : depth) * 16}px">
+      ${hasKids.has(loc.code) && !q ? `<button type="button" class="im-twist${st.collapsed.has(loc.code) ? ' shut' : ''}" data-twist="${esc(loc.code)}" aria-label="${st.collapsed.has(loc.code) ? 'Expand' : 'Collapse'} ${esc(loc.name)}">${ic('chev', 'sm')}</button>` : '<span class="im-twist-sp"></span>'}
+      <button type="button" class="im-row-main" data-pick="${esc(loc.code)}">
+        <span class="im-dot s-${s}" style="--c:${typeColor(loc.type)}"></span>
+        <span class="li-main"><p><b>${esc(loc.name)}</b> <span class="mono muted">${esc(loc.code)}</span></p>
+        <small>${esc(Lc.typeLabel(loc.type))}${loc.active ? '' : ' · archived'}${unplaced ? ' · not on a map' : other ? ' · on another map' : ''}${s === 'unusual' ? ' · <span style="color:var(--bad)">unusual readings</span>' : ''}</small></span>
+      </button></div>`;
+  }).join('');
+  $('#sideBody').innerHTML = rows ? `<div class="list">${rows}</div>` : (all.length
+    ? `<div class="empty-state" style="padding:30px 18px"><span class="e-ico">${ic('search')}</span><h3>No matches</h3><p>No location matches “${esc(st.q)}”.</p></div>`
+    : `<div class="empty-state" style="padding:30px 18px"><span class="e-ico">${ic('pin')}</span><h3>No locations yet</h3><p>${canEdit ? (m ? 'Choose <b>Edit locations</b>, then click the map where a line, pole or machine is.' : 'Upload a map, or add locations without a position. Divisions and lines often do not need a marker.') : 'An administrator or manager has not set up locations yet.'}</p></div>`);
+}
+function sideDetail() {
+  const all = locMap(), l = all.get(st.sel), s = statsFor(l.code), m = curMap();
+  const parent = l.parentCode ? all.get(l.parentCode) : null;
+  const kids = [...all.values()].filter(x => x.parentCode === l.code).sort((a, b) => Lc.compareCodes(a.code, b.code));
+  const alerts = V.alerts().filter(a => a.loc === l.code).slice(0, 5);
+  const stat = LOC.stats(l.code);
+  $('#sideTitle').textContent = l.name;
+  $('#sideSub').innerHTML = `<span class="mono">${esc(l.code)}</span> · ${esc(Lc.typeLabel(l.type))}${l.active ? '' : ' · <span class="pill neutral nodot">Archived</span>'}`;
+  const placeTxt = l.x == null ? 'Not on a map' : l.mapId === (m && m.id) ? 'On this map' : 'On ' + esc((LOC.mapById(l.mapId) || { name: 'another map' }).name);
+  $('#sideTop').innerHTML = `<div class="chart-meta" style="padding:0"><div><span>Readings (${st.range} d)</span><strong>${num(s.inRange.length)}</strong></div><div><span>Unusual</span><strong style="${s.unusual.length ? 'color:var(--bad)' : ''}">${s.unusual.length}</strong></div><div><span>Last measured</span><strong>${s.lastMs ? agoMs(s.lastMs) : 'Never'}</strong></div></div>
+    ${canEdit ? `<div class="im-actions">
+      <button class="btn sm" type="button" data-do="edit">${ic('edit', 'sm')}Edit</button>
+      ${m ? `<button class="btn sm" type="button" data-do="place">${ic('pin', 'sm')}${l.x == null || l.mapId !== m.id ? 'Place on this map' : 'Reposition'}</button>` : ''}
+      ${l.x != null ? `<button class="btn sm" type="button" data-do="unplace">Remove from map</button>` : ''}
+      <button class="btn sm" type="button" data-do="${l.active ? 'archive' : 'restore'}">${l.active ? 'Archive' : 'Restore'}</button>
+      <button class="btn sm btn-ghost" type="button" data-do="delete" style="color:var(--bad)">${ic('trash', 'sm')}Delete</button></div>` : ''}`;
+  const latest = s.latest;
+  const unusualList = s.recs.filter(r => r.unusual).slice(0, 5);
+  $('#sideBody').innerHTML = `<div class="im-detail">
+    <div class="kv">
+      <div class="full"><span>Path</span><strong>${esc(Lc.pathLabel(l.code, all))}</strong></div>
+      <div><span>Parent</span><strong>${parent ? `<button type="button" class="link" data-pick="${esc(parent.code)}">${esc(parent.name)}</button>` : '—'}</strong></div>
+      <div><span>Position</span><strong>${placeTxt}</strong></div>
+    </div>
+    <h3 class="im-h">Latest reading</h3>
+    ${latest ? `<div class="list-item" style="padding:8px 0;border:0"><span class="mini ${latest.unusual ? 'sev-critical' : ''}">${ic('activity', 'sm')}</span>
+      <div class="li-main"><p><b>Adjusted ${latest.adjusted}</b> <span class="muted">raw ${latest.raw} · peak ${latest.peak == null ? '—' : latest.peak}</span></p><small>${esc(latest.deviceId)} · ${fmtUTC(latest.ms)} UTC${latest.timeUncertain ? ' · time uncertain' : ''}</small></div></div>`
+      : stat && stat.lastReadingAt ? `<p class="muted im-p">Last reading ${agoMs(stat.lastReadingAt)} (adjusted ${stat.lastAdjusted == null ? '—' : stat.lastAdjusted}, ${esc(stat.lastDeviceId || '')}). Older than the loaded history.</p>`
+      : `<p class="muted im-p">No reading has been recorded at this location yet.</p>`}
+    <h3 class="im-h">Recent unusual readings</h3>
+    ${unusualList.length ? `<div class="list">${unusualList.map(r => `<a class="list-item" style="padding:8px 0" href="device-detail.html?id=${encodeURIComponent(r.deviceId)}"><span class="mini sev-critical">${ic('zap', 'sm')}</span><div class="li-main"><p><b>Adjusted ${r.adjusted}</b> <span class="muted">${esc(r.deviceId)}</span></p><small>${esc((V.REVIEW[r.review] || V.REVIEW.unreviewed).label)}</small></div><div class="li-side">${agoMs(r.ms)}</div></a>`).join('')}</div>`
+      : `<p class="muted im-p">None recorded.</p>`}
+    <h3 class="im-h">Devices that measured here</h3>
+    ${s.devices.length ? `<div class="chips" style="margin:0">${s.devices.map(d => `<a class="chip" href="device-detail.html?id=${encodeURIComponent(d)}">${ic('device', 'sm')}${esc(d)}</a>`).join('')}</div>` : `<p class="muted im-p">No device has recorded a reading here yet.</p>`}
+    <h3 class="im-h">Alerts</h3>
+    ${alerts.length ? `<div class="list">${alerts.map(a => `<a class="list-item" style="padding:8px 0" href="alerts.html?device=${encodeURIComponent(a.device)}"><span class="mini sev-${a.sev}">${ic('alert', 'sm')}</span><div class="li-main"><p><b>${esc(a.type)}</b></p><small>${esc(a.title)}</small></div><div class="li-side">${a.status === 'open' ? '<span class="pill warn">Open</span>' : agoMs(a.ms)}</div></a>`).join('')}</div>` : `<p class="muted im-p">No alerts for this location.</p>`}
+    ${kids.length ? `<h3 class="im-h">Inside this ${esc(Lc.typeLabel(l.type).toLowerCase())} (${kids.length})</h3><div class="list">${kids.map(k => `<button type="button" class="list-item im-row-main" style="padding:7px 0;width:100%" data-pick="${esc(k.code)}"><span class="im-dot s-${markerState(k.code)}" style="--c:${typeColor(k.type)}"></span><span class="li-main"><p><b>${esc(k.name)}</b> <span class="mono muted">${esc(k.code)}</span></p></span></button>`).join('')}</div>` : ''}
+  </div>`;
+}
+function parentOptions(code, current) {
+  const all = locs(), banned = new Set(code ? [code, ...Lc.descendants(code, all)] : []);
+  return `<option value="">No parent (top level)</option>` + Lc.flatTree(all).filter(({ loc }) => !banned.has(loc.code))
+    .map(({ loc, depth }) => `<option value="${esc(loc.code)}"${loc.code === current ? ' selected' : ''}>${'\u00a0\u00a0'.repeat(depth)}${esc(loc.name)} (${esc(loc.code)})${loc.active ? '' : ' – archived'}</option>`).join('');
+}
+function sideForm() {
+  const f = st.form, d = f.data, e = f.errors || {}, m = curMap();
+  $('#sideTitle').textContent = f.isNew ? 'New location' : 'Edit location';
+  $('#sideSub').textContent = f.isNew ? (d.x != null ? 'Marker placed on ' + (m ? m.name : 'the map') : 'No map position (you can place it later)') : d.code;
+  $('#sideTop').innerHTML = '';
+  const fld = (id, key, label, inner, hint) => `<div class="fld${e[key] ? ' err' : ''}" id="${id}"><label for="${id}In">${label}</label>${inner}${hint ? `<div class="hint">${hint}</div>` : ''}<div class="msg">${esc(e[key] || '')}</div></div>`;
+  $('#sideBody').innerHTML = `<form id="locForm" class="im-form" novalidate>
+    ${fld('fName', 'name', 'Name <em>*</em>', `<input id="fNameIn" maxlength="64" value="${esc(d.name || '')}" placeholder="e.g. Pole 001">`, 'Shown on the dashboard and the device screen. You can rename it any time.')}
+    ${fld('fType', 'type', 'Type <em>*</em>', `<select id="fTypeIn">${Lc.TYPES.map(t => `<option value="${t.key}"${d.type === t.key ? ' selected' : ''}>${t.label}</option>`).join('')}</select>`)}
+    ${fld('fParent', 'parentCode', 'Parent', `<select id="fParentIn">${parentOptions(f.isNew ? null : d.code, d.parentCode)}</select>`, 'For example a pole inside a line, or a line inside a division.')}
+    ${fld('fCode', 'code', 'Location code <em>*</em>', f.isNew ? `<div style="display:flex;gap:6px"><input id="fCodeIn" class="mono" maxlength="32" value="${esc(d.code || '')}" autocapitalize="characters" spellcheck="false"><button class="btn sm" type="button" id="suggest" style="height:34px">Suggest</button></div>` : `<input id="fCodeIn" class="mono" value="${esc(d.code)}" readonly aria-readonly="true">`,
+      f.isNew ? 'Permanent. Devices store and send this code, so it cannot change later. A–Z, 0–9, dot, dash, underscore.' : 'Codes are permanent so historical readings stay linked.')}
+    ${e.position ? `<div class="note-bar bad"><svg class="icon sm"><use href="#i-alert"/></svg><span>${esc(e.position)}</span></div>` : ''}
+    ${e._ ? `<div class="note-bar bad"><svg class="icon sm"><use href="#i-alert"/></svg><span>${esc(e._)}</span></div>` : ''}
+    <div class="im-form-foot"><button class="btn" type="button" id="formCancel">Cancel</button><button class="btn btn-primary" type="submit" id="formSave">${f.isNew ? 'Create location' : 'Save changes'}</button></div>
+  </form>`;
+  if (f.isNew && !d.code) suggestCode();
+  setTimeout(() => { const n = $('#fNameIn'); if (n) n.focus(); }, 30);
+}
+function readForm() {
+  const d = st.form.data;
+  d.name = $('#fNameIn').value; d.type = $('#fTypeIn').value; d.parentCode = $('#fParentIn').value || null;
+  if (st.form.isNew) d.code = Lc.normCode($('#fCodeIn').value);
+}
+function suggestCode() { readFormSafe(); const d = st.form.data; d.code = Lc.suggestCode(d.type, d.parentCode, locs(), LOC.aliases()); const c = $('#fCodeIn'); if (c) c.value = d.code; }
+function readFormSafe() { if ($('#fNameIn')) readForm(); }
+
+/* ---------- render everything ---------- */
+function render() {
+  const maps = LOC.maps();
+  $('#mapPickWrap').hidden = maps.length < 2;
+  $('#mapPick').innerHTML = maps.map(m => `<option value="${esc(m.id)}"${m.id === st.mapId ? ' selected' : ''}>${esc(m.name)}</option>`).join('');
+  $('#mapMenu').hidden = !canAdmin;
+  $$('#mapMenu [data-need-map]').forEach(b => { b.hidden = !curMap(); });
+  $('#editBtn').hidden = !canEdit || !curMap();
+  $('#editBtn').classList.toggle('btn-primary', !st.edit);
+  $('#editBtn span').textContent = st.edit ? 'Done editing' : 'Edit locations';
+  $('#aliasBtn').hidden = !canEdit;
+  $('#stage').classList.toggle('editing', st.edit);
+  $('#stage').classList.toggle('nomap', !curMap());
+  $('#editBanner').hidden = !(st.edit || st.placing);
+  $('#cancelPlace').hidden = !st.placing;
+  $('#editBannerText').textContent = st.placing ? `Click the map where ${LOC.byCode(st.placing) ? LOC.byCode(st.placing).name : 'the location'} is.` : 'Click the map to add a location. Drag a marker to move it.';
+  drawMarkers(); drawLegend(); side();
+}
+function selectMap(id) { st.mapId = id; st.pending = null; st.placing = null; loadImage(); render(); }
+
+/* ---------- interactions: viewport ---------- */
+let drag = null;
+const vp = $('#viewport');
+vp.addEventListener('pointerdown', e => {
+  if (e.button !== 0) return;
+  const mk = e.target.closest('.im-mk[data-code]');
+  drag = { x: e.clientX, y: e.clientY, tx: view.tx, ty: view.ty, moved: false, hit: mk, mk: mk && st.edit && !st.placing ? mk : null };
+  vp.setPointerCapture(e.pointerId);
+});
+vp.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (!drag.moved && Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; vp.classList.add(drag.mk ? 'moving' : 'dragging'); }
+  if (!drag.moved) return;
+  if (drag.mk) {
+    const r = $('#canvas').getBoundingClientRect();
+    const fx = Lc.clamp01((e.clientX - r.left) / r.width), fy = Lc.clamp01((e.clientY - r.top) / r.height);
+    drag.mk.style.left = fx * 100 + '%'; drag.mk.style.top = fy * 100 + '%'; drag.to = { x: Lc.round4(fx), y: Lc.round4(fy) };
+  } else { view.tx = drag.tx + dx; view.ty = drag.ty + dy; applyView(); }
+});
+vp.addEventListener('pointerup', e => {
+  const d = drag; drag = null; vp.classList.remove('dragging', 'moving');
+  if (!d) return;
+  if (d.moved && d.mk && d.to) {
+    const code = d.mk.dataset.code, m = curMap();
+    d.mk.classList.add('saving');
+    LOC.moveLocation(code, m.id, d.to.x, d.to.y).then(() => { U.toast(`${code} moved`); render(); })
+      .catch(err => { U.toast('Couldn’t move the marker: ' + failMsg(err), 'bad'); render(); });
+    return;
+  }
+  if (d.moved) return;
+  // a click
+  // (pointer capture retargets pointerup to the viewport, so use the marker hit on pointerdown)
+  if (d.hit && !st.placing) { pick(d.hit.dataset.code, false); return; }
+  if (!curMap() || !(st.edit || st.placing)) return;
+  const pt = Lc.toFraction(e.clientX, e.clientY, $('#canvas').getBoundingClientRect()); if (!pt) return;
+  if (st.placing) {
+    const code = st.placing; st.placing = null;
+    LOC.moveLocation(code, curMap().id, pt.x, pt.y).then(() => { U.toast(`${code} placed on the map`); st.sel = code; st.mode = 'detail'; render(); })
+      .catch(err => { U.toast('Couldn’t place the marker: ' + failMsg(err), 'bad'); render(); });
+    render();
+    return;
+  }
+  if (st.mode === 'form' && st.form && st.form.isNew) { readFormSafe(); st.form.data.x = pt.x; st.form.data.y = pt.y; st.form.data.mapId = curMap().id; st.pending = pt; render(); return; }
+  st.pending = pt;
+  st.form = { isNew: true, data: { code: '', name: '', type: 'pole', parentCode: st.sel && LOC.byCode(st.sel) ? defaultParent(LOC.byCode(st.sel)) : null, mapId: curMap().id, x: pt.x, y: pt.y, active: true }, errors: {} };
+  st.mode = 'form'; render();
+});
+vp.addEventListener('pointercancel', () => { drag = null; vp.classList.remove('dragging', 'moving'); render(); });
+vp.addEventListener('wheel', e => { if (!curMap()) return; e.preventDefault(); const r = vp.getBoundingClientRect(); zoomAt(e.deltaY > 0 ? 0.87 : 1.15, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+vp.addEventListener('keydown', e => {
+  if (e.key === '+' || e.key === '=') zoomAt(1.25); else if (e.key === '-') zoomAt(0.8);
+  else if (e.key.startsWith('Arrow')) { const s = 40; view.tx += e.key === 'ArrowLeft' ? s : e.key === 'ArrowRight' ? -s : 0; view.ty += e.key === 'ArrowUp' ? s : e.key === 'ArrowDown' ? -s : 0; applyView(); } else return;
+  e.preventDefault();
+});
+// Lines and divisions usually contain the next thing you add, so suggest them as the parent
+const defaultParent = l => (l.type === 'line' || l.type === 'division' ? l.code : l.parentCode);
+$('#zIn').addEventListener('click', () => zoomAt(1.3));
+$('#zOut').addEventListener('click', () => zoomAt(0.77));
+$('#zReset').addEventListener('click', fit);
+$('#cancelPlace').addEventListener('click', () => { st.placing = null; render(); });
+window.addEventListener('resize', () => { if (curMap() && $('#mapImg').complete) { fit(); } });
+
+function pick(code, center) {
+  st.sel = code; st.mode = 'detail'; st.pending = null;
+  const l = LOC.byCode(code);
+  if (l && l.x != null && l.mapId && l.mapId !== st.mapId && LOC.mapById(l.mapId)) { selectMap(l.mapId); }
+  else render();
+  if (center && l && l.mapId === st.mapId) centerOn(l);
+}
+
+/* ---------- interactions: side panel ---------- */
+$('#sideBack').addEventListener('click', () => { st.mode = 'list'; st.sel = null; st.form = null; st.pending = null; render(); });
+$('#sideTop').addEventListener('input', e => { if (e.target.id === 'locQ') { st.q = e.target.value; const pos = e.target.selectionStart; sideList(); const q = $('#locQ'); q.focus(); q.setSelectionRange(pos, pos); } });
+$('#sideTop').addEventListener('click', e => {
+  if (e.target.closest('#addLoc')) { st.pending = null; st.form = { isNew: true, data: { code: '', name: '', type: 'line', parentCode: null, mapId: null, x: null, y: null, active: true }, errors: {} }; st.mode = 'form'; render(); return; }
+  const b = e.target.closest('[data-do]'); if (!b) return;
+  const l = LOC.byCode(st.sel); if (!l) return;
+  const act = b.dataset.do;
+  if (act === 'edit') { st.form = { isNew: false, data: Object.assign({}, l), errors: {} }; st.mode = 'form'; render(); }
+  else if (act === 'place') { st.placing = l.code; render(); U.toast('Click the map where this location is'); }
+  else if (act === 'unplace') {
+    confirmBox('Remove marker from the map?', `<b>${esc(l.name)}</b> (${esc(l.code)}) stays in your location list and devices can still use it. Only its position on the map is cleared.`, 'Remove marker')
+      .then(ok => ok && (busy(b, true, 'Removing…'), LOC.unplaceLocation(l.code).then(() => { U.toast('Marker removed from the map'); render(); }).catch(err => { busy(b, false); U.toast('Couldn’t remove the marker: ' + failMsg(err), 'bad'); })));
+  } else if (act === 'archive') {
+    const kids = Lc.descendants(l.code, locs()).length;
+    confirmBox('Archive this location?', `Devices will no longer offer <b>${esc(l.name)}</b>${kids ? ` or the ${kids} location${kids === 1 ? '' : 's'} inside it` : ''} after their next location update. Past readings stay linked and the code stays reserved. You can restore it later.`, 'Archive')
+      .then(ok => ok && (busy(b, true, 'Archiving…'), LOC.setLocationActive(l.code, false).then(() => { U.toast(`${l.code} archived`); render(); }).catch(err => { busy(b, false); U.toast('Couldn’t archive: ' + failMsg(err), 'bad'); })));
+  } else if (act === 'restore') {
+    busy(b, true, 'Restoring…');
+    LOC.setLocationActive(l.code, true).then(() => { U.toast(`${l.code} restored`); render(); }).catch(err => { busy(b, false); U.toast('Couldn’t restore: ' + failMsg(err), 'bad'); });
+  } else if (act === 'delete') {
+    const why = LOC.deleteBlocker(l.code);
+    if (why) { confirmBox('This location can’t be deleted', esc(why), 'OK').then(() => {}); $('#cfOk').className = 'btn btn-primary'; return; }
+    $('#cfOk').className = 'btn btn-danger';
+    confirmBox('Delete this location permanently?', `<b>${esc(l.name)}</b> (${esc(l.code)}) has no readings, children or aliases. Deleting it removes it from every device's list at the next update. This cannot be undone.`, 'Delete location')
+      .then(ok => ok && LOC.deleteLocation(l.code).then(() => { U.toast(`${l.code} deleted`); st.sel = null; st.mode = 'list'; render(); }).catch(err => U.toast('Couldn’t delete: ' + failMsg(err), 'bad')));
+  }
+});
+$('#sideBody').addEventListener('click', e => {
+  const tw = e.target.closest('[data-twist]');
+  if (tw) { const c = tw.dataset.twist; st.collapsed.has(c) ? st.collapsed.delete(c) : st.collapsed.add(c); sideList(); return; }
+  const p = e.target.closest('[data-pick]'); if (p) { pick(p.dataset.pick, true); return; }
+  if (e.target.closest('#formCancel')) { const wasNew = st.form && st.form.isNew; st.form = null; st.pending = null; st.mode = !wasNew && st.sel ? 'detail' : 'list'; render(); return; }
+  if (e.target.closest('#suggest')) suggestCode();
+});
+$('#sideBody').addEventListener('change', e => { if (st.form && st.form.isNew && (e.target.id === 'fTypeIn' || e.target.id === 'fParentIn') && !$('#fCodeIn').dataset.touched) suggestCode(); });
+$('#sideBody').addEventListener('input', e => { if (e.target.id === 'fCodeIn') { e.target.dataset.touched = '1'; e.target.value = e.target.value.toUpperCase(); } });
+$('#sideBody').addEventListener('submit', e => {
+  if (e.target.id !== 'locForm') return;
+  e.preventDefault(); readForm();
+  const f = st.form, btn = $('#formSave');
+  const errors = Lc.validateLocation(f.data, { isNew: f.isNew, locs: locs(), aliases: LOC.aliases() });
+  if (Object.keys(errors).length) { f.errors = errors; sideForm(); return; }
+  busy(btn, true);
+  LOC.saveLocation(f.data, f.isNew).then(saved => {
+    U.toast(f.isNew ? `${saved.code} created` : `${saved.code} saved`);
+    st.form = null; st.pending = null; st.sel = saved.code; st.mode = 'detail'; render();
+  }).catch(err => {
+    busy(btn, false);
+    if (err.fields) { f.errors = err.fields; sideForm(); return; }
+    f.errors = { _: 'Couldn’t save: ' + failMsg(err) }; sideForm();
+  });
+});
+
+/* ---------- header controls ---------- */
+$('#mapPick').addEventListener('change', e => selectMap(e.target.value));
+$('#fRange').addEventListener('change', e => { st.range = +e.target.value; render(); });
+$('#fType').insertAdjacentHTML('beforeend', Lc.TYPES.map(t => `<option value="${t.key}">${t.label}</option>`).join(''));
+$('#fType').addEventListener('change', e => { st.type = e.target.value; drawMarkers(); });
+$('#fState').addEventListener('change', e => { st.state = e.target.value; drawMarkers(); });
+$('#labelsBtn').addEventListener('click', e => { st.labels = !st.labels; e.currentTarget.classList.toggle('active', st.labels); e.currentTarget.setAttribute('aria-pressed', st.labels); drawMarkers(); });
+$('#editBtn').addEventListener('click', () => { st.edit = !st.edit; st.placing = null; if (!st.edit) { st.pending = null; if (st.mode === 'form' && st.form && st.form.isNew) { st.form = null; st.mode = st.sel ? 'detail' : 'list'; } } render(); });
+function onAct(e) {
+  const a = e.target.closest('[data-act]'); if (!a) return;
+  U.closeAll();
+  const m = curMap(), act = a.dataset.act;
+  if (act === 'upload') openUpload(null);
+  else if (act === 'replace' && m) openUpload(m);
+  else if (act === 'rename' && m) { $('#rnName').value = m.name; $('#fldRename').classList.remove('err'); U.openModal('renameModal'); }
+  else if (act === 'delete' && m) {
+    const n = locs().filter(l => l.mapId === m.id && l.x != null).length;
+    $('#cfOk').className = 'btn btn-danger';
+    confirmBox(`Delete “${esc(m.name)}”?`, `The image is removed from storage. ${n ? `<b>${n} marker${n === 1 ? '' : 's'}</b> on it will be taken off the map, but ` : ''}every location, code and past reading is kept. This cannot be undone.`, 'Delete map')
+      .then(ok => { if (!ok) return; U.toast('Deleting map…');
+        LOC.deleteMap(m.id).then(r => {
+          U.toast(r.fileRemoved ? 'Map deleted' : 'Map deleted, but the image file could not be removed from storage', r.fileRemoved ? '' : 'bad');
+          const next = LOC.maps()[0]; selectMap(next ? next.id : null);
+        }).catch(err => { U.toast('Couldn’t delete the map: ' + failMsg(err), 'bad'); render(); }); });
+  }
+}
+// dropdown menus stop click propagation, so the map menu needs its own listener
+$('#mapMenu .dd-menu').addEventListener('click', onAct);
+$('#stageState').addEventListener('click', onAct);
+$('#stageState').addEventListener('click', e => { if (e.target.closest('#retryImg')) loadImage(); });
+
+/* ---------- upload modal ---------- */
+let upFile = null, upTarget = null;
+function openUpload(target) {
+  upTarget = target; upFile = null;
+  $('#upTitle').textContent = target ? 'Replace map image' : 'Upload institution map';
+  $('#upSub').textContent = target ? 'Markers keep their relative positions. Use an image with the same framing and proportions so they still line up.' : 'A plan, site drawing or annotated photo of your area. It is only a reference for placing markers.';
+  $('#fldMapName').hidden = !!target; $('#upName').value = ''; $('#fldMapName').classList.remove('err');
+  $('#upFileName').textContent = 'PNG, JPEG or WebP, up to 10 MB'; $('#upPreview').hidden = true; $('#upAspect').hidden = true;
+  $('#upProgress').hidden = true; $('#upErr').hidden = true; $('#upSubmit span').textContent = target ? 'Replace image' : 'Upload';
+  U.openModal('uploadModal');
+}
+function upError(msg) { $('#upErr').hidden = !msg; $('#upErr .msg').textContent = msg || ''; }
+function takeFile(file) {
+  upError(''); $('#upAspect').hidden = true;
+  const bad = Lc.validateImageFile(file);
+  if (bad) { upFile = null; $('#upPreview').hidden = true; $('#upFileName').textContent = file ? file.name : 'No file selected'; upError(bad); return; }
+  upFile = file; $('#upFileName').textContent = `${file.name} · ${(file.size / 1048576).toFixed(1)} MB`;
+  const url = URL.createObjectURL(file), pv = $('#upPreview');
+  pv.onload = () => {
+    if (upTarget && upTarget.width && upTarget.height) {
+      const a0 = upTarget.width / upTarget.height, a1 = pv.naturalWidth / pv.naturalHeight;
+      if (Math.abs(a1 - a0) / a0 > 0.02) { $('#upAspect').hidden = false; $('#upAspect span').textContent = `This image has different proportions (${pv.naturalWidth}×${pv.naturalHeight}) from the current one (${upTarget.width}×${upTarget.height}). Markers will be stretched; check and reposition them afterwards.`; }
+    }
+  };
+  pv.src = url; pv.hidden = false;
+}
+$('#upFile').addEventListener('change', e => takeFile(e.target.files[0]));
+const drop = $('#upDrop');
+['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) takeFile(f); });
+$('#uploadForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('#upName').value.trim();
+  if (!upTarget && !name) { $('#fldMapName').classList.add('err'); $('#upName').focus(); return; }
+  if (!upFile) { upError('Choose an image file.'); return; }
+  const btn = $('#upSubmit'), bar = $('#upProgress');
+  busy(btn, true, 'Uploading…'); bar.hidden = false; bar.firstElementChild.style.width = '0%'; upError('');
+  const prog = f => { bar.firstElementChild.style.width = Math.round(f * 100) + '%'; };
+  const job = upTarget ? LOC.replaceMapImage(upTarget.id, upFile, prog) : LOC.createMap(name, upFile, prog);
+  job.then(r => {
+    busy(btn, false); U.closeModal('uploadModal');
+    if (upTarget) { U.toast(r.oldFileRemoved ? 'Map image replaced' : 'Map image replaced. The previous file could not be removed from storage.', r.oldFileRemoved ? '' : 'bad'); loadImage(); render(); }
+    else { U.toast(`“${r.name}” uploaded. Choose Edit locations to start placing markers.`); selectMap(r.id); }
+  }).catch(err => { busy(btn, false); bar.hidden = true; upError('Upload failed: ' + failMsg(err)); });
+});
+
+/* ---------- rename modal ---------- */
+$('#renameForm').addEventListener('submit', e => {
+  e.preventDefault(); const m = curMap(), v = $('#rnName').value.trim();
+  if (!v) { $('#fldRename').classList.add('err'); return; }
+  const btn = e.target.querySelector('[type=submit]'); busy(btn, true);
+  LOC.renameMap(m.id, v).then(() => { busy(btn, false); U.closeModal('renameModal'); U.toast('Map renamed'); render(); })
+    .catch(err => { busy(btn, false); U.toast('Couldn’t rename: ' + failMsg(err), 'bad'); });
+});
+
+/* ---------- aliases modal ---------- */
+function drawAliases() {
+  const all = locMap(), list = LOC.aliases().sort((a, b) => Lc.compareCodes(a.code, b.code));
+  $('#alTarget').innerHTML = '<option value="">Choose a location</option>' + Lc.flatTree(locs()).filter(({ loc }) => loc.active)
+    .map(({ loc, depth }) => `<option value="${esc(loc.code)}">${'\u00a0\u00a0'.repeat(depth)}${esc(loc.name)} (${esc(loc.code)})</option>`).join('');
+  $('#aliasRows').innerHTML = list.length ? list.map(a => { const t = all.get(a.targetCode);
+    return `<tr><td class="mono">${esc(a.code)}</td><td>${t ? `${esc(t.name)} <span class="mono muted">${esc(t.code)}</span>` : `<span class="pill bad">${esc(a.targetCode)} missing</span>`}</td><td class="muted" style="white-space:normal">${esc(a.note || '')}</td>
+      <td class="num"><button class="btn sm btn-ghost" type="button" data-unalias="${esc(a.code)}" aria-label="Remove alias ${esc(a.code)}">${ic('trash', 'sm')}</button></td></tr>`; }).join('')
+    : `<tr><td colspan="4" class="empty-row" style="text-align:center;padding:22px;color:var(--muted)">No aliases yet.</td></tr>`;
+}
+$('#aliasBtn').addEventListener('click', () => { ['fldAlias', 'fldTarget'].forEach(id => $('#' + id).classList.remove('err')); $('#alCode').value = ''; $('#alNote').value = ''; drawAliases(); U.openModal('aliasModal'); });
+$('#alCode').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase(); });
+$('#aliasForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const a = $('#alCode').value, t = $('#alTarget').value, note = $('#alNote').value;
+  const show = errs => { [['fldAlias', 'alias'], ['fldTarget', 'target']].forEach(([id, k]) => { $('#' + id).classList.toggle('err', !!errs[k]); $('#' + id + ' .msg').textContent = errs[k] || ''; }); };
+  const errs = Lc.validateAlias(a, t, { locs: locs(), aliases: LOC.aliases() }); show(errs);
+  if (Object.keys(errs).length) return;
+  const btn = e.target.querySelector('[type=submit]'); busy(btn, true, 'Adding…');
+  LOC.saveAlias(a, t, note).then(() => { busy(btn, false); $('#alCode').value = ''; $('#alNote').value = ''; drawAliases(); U.toast(`${Lc.normCode(a)} now means ${t}`); render(); })
+    .catch(err => { busy(btn, false); if (err.fields) show(err.fields); else U.toast('Couldn’t add the alias: ' + failMsg(err), 'bad'); });
+});
+$('#aliasRows').addEventListener('click', e => {
+  const b = e.target.closest('[data-unalias]'); if (!b) return;
+  const code = b.dataset.unalias; busy(b, true, '');
+  LOC.removeAlias(code).then(() => { drawAliases(); U.toast(`Alias ${code} removed`); render(); })
+    .catch(err => { busy(b, false); U.toast('Couldn’t remove the alias: ' + failMsg(err), 'bad'); });
+});
+
+/* ---------- start ---------- */
+if (LOC.loadError) { $('#loadErr').hidden = false; $('#loadErr span').textContent = 'Locations could not be loaded: ' + window.VGFire.message(LOC.loadError) + ' If the database rules were just updated, reload in a minute.'; }
+const q = U.params.get('loc');
+const firstMap = (q && LOC.byCode(q) && LOC.byCode(q).mapId) || (LOC.maps()[0] || {}).id || null;
+selectMap(firstMap && LOC.mapById(firstMap) ? firstMap : ((LOC.maps()[0] || {}).id || null));
+if (q && LOC.byCode(q)) { st.sel = q; st.mode = 'detail'; render(); const l = LOC.byCode(q); setTimeout(() => centerOn(l), 400); }
+});
+</script>
+</body>
+</html>

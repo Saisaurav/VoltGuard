@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Settings | VoltGuard</title><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#12150b">
+<link rel="icon" href="../../assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css"><link rel="stylesheet" href="../../assets/portal.css"></head><body class="inner portal" data-page="settings"><a class="skip" href="#main">Skip to content</a>
+<nav class="side" aria-label="Account"><a class="logo" href="../../account/"><svg width="20" height="24" viewBox="0 0 20 24" aria-hidden="true"><path fill="none" stroke="#d6a65e" stroke-width="1.6" d="M10 1 19 4v7c0 6-4 10-9 12C5 21 1 17 1 11V4z"/><path d="M11 5 6 13h4l-1 6 5-8h-4z" fill="#d6a65e"/></svg>My account</a><a class="nl" href="../../account/">Overview</a><a class="nl" href="../../account/devices/">My devices</a><a class="nl" href="../../account/logs/">My logs</a><a class="nl" href="../../account/support/">Support</a><a class="nl" href="../../account/settings/" aria-current="page">Settings</a><span class="sp"></span><a class="sm" href="../../">← VoltGuard website</a><a class="sm" href="../../login/">Log out</a></nav>
+<main class="pmain" id="main"><h1>Settings</h1><p class="sub">Your profile, password and device warranty details.</p>
+<div id="pageStatus"></div>
+<section class="panel" aria-labelledby="pf-h"><h2 id="pf-h">Profile</h2>
+<form id="pfForm" novalidate><div class="form-grid"><div class="fld"><label for="pfName">Name</label><input id="pfName" maxlength="80" autocomplete="name"><div class="em">Name can&rsquo;t be empty.</div></div><div class="fld"><label for="pfEmail">Email</label><input id="pfEmail" type="email" disabled></div></div>
+<dl class="spec" style="margin-bottom:16px"><div><dt>Sign-in method</dt><dd id="pfMethod">-</dd></div><div><dt>Member since</dt><dd id="pfSince">-</dd></div></dl>
+<button class="btn p" type="submit">Save profile</button> <span id="pfMsg" class="muted" role="status" aria-live="polite" style="font-size:14px;margin-left:8px"></span></form></section>
+<section class="panel" id="pwPanel" aria-labelledby="pw2-h"><h2 id="pw2-h">Password</h2><p id="pwNote" class="muted" style="font-size:14px"></p>
+<form id="pwForm" novalidate><div class="form-grid"><div class="fld"><label for="pwCur">Current password</label><input id="pwCur" type="password" autocomplete="current-password"><div class="em">Enter your current password.</div></div><div></div>
+<div class="fld"><label for="pwNew">New password</label><input id="pwNew" type="password" autocomplete="new-password"><div class="em">Use at least 8 characters.</div></div><div class="fld"><label for="pwNew2">Confirm new password</label><input id="pwNew2" type="password" autocomplete="new-password"><div class="em">Passwords don&rsquo;t match.</div></div></div>
+<button class="btn p" type="submit">Update password</button> <button class="btn" type="button" id="resetLink">Email me a reset link</button></form><p id="pwMsg" class="muted" role="status" aria-live="polite" style="font-size:14px;margin-top:10px"></p></section>
+<section class="panel" aria-labelledby="pw-h"><h2 id="pw-h">Purchase and warranty</h2><div id="warranty"><p class="muted">Loading&hellip;</p></div><p class="muted" style="font-size:13.5px;margin-top:12px">See the <a href="../../legal/warranty/">warranty terms</a> and <a href="../../legal/data/">data and account terms</a>.</p></section>
+<section class="panel" aria-labelledby="ss-h"><h2 id="ss-h">Session</h2><p class="muted" style="font-size:14px">Signed in on this device.</p><a class="btn" href="../../login/">Log out</a></section>
+</main><script src="../../assets/firebase-config.js"></script><script src="../../assets/vg-firebase.js"></script><script src="../../assets/api.js"></script><script src="../../assets/portal-api.js"></script><script src="../../assets/portal.js"></script></body></html>

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Team & Access · VoltGuard Fleet Dashboard</title>
+<meta name="description" content="VoltGuard organisational fleet dashboard - Team & Access.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 24'%3E%3Cpath d='M10 1 19 4v7c0 6-4 10-9 12C5 21 1 17 1 11V4z' fill='%231f1d14' stroke='%23e0b25a' stroke-width='1.6'/%3E%3Cpath d='M11 5 6 13h4l-1 6 5-8h-4z' fill='%23e0b25a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/intro.css">
+<script src="js/intro.js"></script>
+</head>
+<body data-page="team">
+<aside id="sidebar"></aside>
+<div class="main">
+  <header id="topbar"></header>
+  <main class="content" id="content">
+
+    <section class="page-head">
+      <div>
+        <h1>Team &amp; Access</h1>
+        <p>People in your organisation, their roles and the divisions they can see.</p>
+      </div>
+      <div class="head-actions">
+        <button class="btn" id="exportBtn" type="button"><svg class="icon sm"><use href="#i-download"/></svg>Export members</button>
+        <button class="btn btn-primary" id="inviteBtn" type="button"><svg class="icon sm"><use href="#i-mail"/></svg>Invite member</button>
+      </div>
+    </section>
+
+    <section class="role-cards" id="roleCards"></section>
+
+    <article class="card">
+      <div class="toolbar">
+        <div class="field-search"><svg class="icon sm"><use href="#i-search"/></svg><label for="q" class="sr-only">Search members</label><input id="q" type="search" placeholder="Search name or email"></div>
+        <label for="fRole" class="sr-only">Role</label>
+        <select id="fRole" class="select"><option value="">All roles</option><option>Admin</option><option>Manager</option><option>Operator</option></select>
+        <label for="fTeam" class="sr-only">Team</label>
+        <select id="fTeam" class="select"><option value="">All teams</option></select>
+        <label for="fStatus" class="sr-only">Status</label>
+        <select id="fStatus" class="select"><option value="">Any status</option><option>Active</option><option>Invited</option><option>Suspended</option></select>
+        <span class="count" id="count"></span>
+      </div>
+      <div class="table-scroll">
+        <table class="table" id="tbl">
+          <thead><tr><th class="sortable" data-sort="name">Name</th><th class="sortable" data-sort="role">Role</th><th class="sortable" data-sort="team">Assigned team</th><th class="sortable" data-sort="devices">Devices</th><th class="sortable" data-sort="status">Status</th><th class="sortable" data-sort="lastH">Last active</th><th><span class="sr-only">Actions</span></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </article>
+
+    <div class="alert-note" style="margin-top:14px">
+      <svg class="icon sm"><use href="#i-info"/></svg>
+      <span>Invited people join when they log in with the invited email address. Every role and access change is written to the Audit Log.</span>
+    </div>
+    <footer class="page-foot">
+      <span>VoltGuard Fleet Dashboard</span>
+    </footer>
+  </main>
+</div>
+<div class="modal" id="inviteModal" role="dialog" aria-modal="true" aria-labelledby="invTitle">
+  <div class="modal-bg" data-close></div>
+  <form class="modal-box" id="inviteForm" novalidate>
+    <div class="modal-head"><div><h2 id="invTitle">Invite member</h2><p>They get access to Greenwood Forest Department once they accept.</p></div>
+      <button class="icon-btn" type="button" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="fld" id="fldName"><label for="iName">Full name <em>*</em></label><input id="iName" maxlength="60" placeholder="e.g. Neha Rao"><div class="msg">Enter a name.</div></div>
+        <div class="fld" id="fldEmail"><label for="iEmail">Email <em>*</em></label><input id="iEmail" type="email" maxlength="80" placeholder="name@organisation.org"><div class="msg">Enter a valid email that is not already a member.</div></div>
+        <div class="fld"><label for="iRole">Role</label><select id="iRole"><option>Operator</option><option>Manager</option><option>Admin</option></select></div>
+        <div class="fld"><label for="iTeam">Assigned team</label><select id="iTeam"></select></div>
+        <div class="full note-bar" id="roleHint"></div>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn" type="button" data-close>Cancel</button><button class="btn btn-primary" type="submit"><svg class="icon sm"><use href="#i-mail"/></svg>Send invite</button></div>
+  </form>
+</div>
+
+<div class="modal" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="cfTitle">
+  <div class="modal-bg" data-close></div>
+  <div class="modal-box">
+    <div class="modal-head"><div><h2 id="cfTitle"></h2><p id="cfSub"></p></div><button class="icon-btn" type="button" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button></div>
+    <div class="modal-foot"><button class="btn" type="button" data-close>Cancel</button><button class="btn btn-danger" type="button" id="cfOk">Confirm</button></div>
+  </div>
+</div>
+<script src="../../site/assets/firebase-config.js"></script>
+<script src="../../site/assets/vg-firebase.js"></script>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+window.VG.ready.then(function () {
+  'use strict';
+  const V = window.VG, U = window.VGUI;
+  const { $, $$, esc, ic, toast, ago } = U;
+  const TEAMS = ['All divisions'].concat(V.TEAMS.map(t => t.name));
+  const st = { q: '', role: '', team: '', status: '', sort: 'role', dir: 1 };
+  const ROLE_ORDER = { Admin: 0, Manager: 1, Operator: 2 };
+  TEAMS.forEach(t => { $('#fTeam').insertAdjacentHTML('beforeend', `<option>${t}</option>`); $('#iTeam').insertAdjacentHTML('beforeend', `<option>${t}</option>`); });
+  let list = V.members();
+  const devicesFor = m => m.role === 'Operator' ? V.devices().filter(d => d.assignedTo === m.name).length : m.team === 'All divisions' ? V.devices().length : V.devices().filter(d => d.team === m.team).length;
+  const initials = n => n.replace(/^Dr\. /, '').split(' ').map(x => x[0]).join('').slice(0, 2).toUpperCase();
+  const save = () => V.saveMembers(list);
+
+  function renderRoles() {
+    $('#roleCards').innerHTML = Object.keys(V.ROLES).map(r => `<div class="role-card"><h3>${ic(r === 'Admin' ? 'shield' : r === 'Manager' ? 'users' : 'eye', 'sm')}${r === 'Operator' ? 'Operator / Viewer' : r}<b>${list.filter(m => m.role === r && m.status !== "Removed").length} ${list.filter(m => m.role === r && m.status !== "Removed").length === 1 ? "person" : "people"}</b></h3><p>${V.ROLES[r].desc}</p><ul>${V.ROLES[r].perms.map(p => `<li>${p}</li>`).join('')}</ul></div>`).join('');
+  }
+  function render() {
+    renderRoles();
+    const q = st.q.toLowerCase();
+    const rows = list.filter(m => (!q || (m.name + ' ' + m.email).toLowerCase().includes(q)) && (!st.role || m.role === st.role) && (!st.team || m.team === st.team) && (!st.status || m.status === st.status))
+      .map(m => Object.assign(m, { devices: devicesFor(m) }))
+      .sort((a, b) => { const k = st.sort; const x = k === 'role' ? ROLE_ORDER[a.role] : k === 'lastH' ? (a.lastH == null ? 1e9 : a.lastH) : a[k], y = k === 'role' ? ROLE_ORDER[b.role] : k === 'lastH' ? (b.lastH == null ? 1e9 : b.lastH) : b[k]; return (x > y ? 1 : x < y ? -1 : 0) * st.dir || a.name.localeCompare(b.name); });
+    $('#rows').innerHTML = rows.length ? rows.map(m => `<tr data-m="${m.id}">
+      <td><div class="person"><span class="avatar sm">${initials(m.name)}</span><div><strong>${esc(m.name)}${m.you ? ' <span class="muted" style="font-weight:400">(you)</span>' : ''}</strong><small>${esc(m.email)}</small></div></div></td>
+      <td>${m.you ? `<span class="pill accent nodot">${m.role}</span>` : `<select class="select inline-select" data-f="role" aria-label="Role for ${esc(m.name)}">${['Admin', 'Manager', 'Operator'].map(r => `<option ${r === m.role ? 'selected' : ''}>${r}</option>`).join('')}</select>`}</td>
+      <td>${m.you ? esc(m.team) : `<select class="select inline-select" data-f="team" aria-label="Team for ${esc(m.name)}">${TEAMS.map(t => `<option ${t === m.team ? 'selected' : ''}>${t}</option>`).join('')}</select>`}</td>
+      <td class="tnum">${m.devices}<span class="muted"> ${m.role === 'Operator' ? 'assigned' : 'visible'}</span></td>
+      <td><span class="pill ${m.status === 'Active' ? 'ok' : m.status === 'Invited' ? 'info' : 'bad'}">${m.status}</span></td>
+      <td class="muted">${m.status === 'Invited' ? 'Invite pending' : ago(m.lastH)}</td>
+      <td>${m.you ? '' : `<div class="dd" data-dd style="display:flex;justify-content:flex-end"><button class="icon-btn sm" type="button" data-dd-toggle aria-label="More actions for ${esc(m.name)}">${ic('more', 'sm')}</button>
+        <div class="dd-menu right">${m.status === 'Invited' ? `<button class="dd-item" data-a="resend">${ic('mail', 'sm')}Resend invite</button>` : ''}
+        ${m.status === 'Suspended' ? `<button class="dd-item" data-a="restore">${ic('check', 'sm')}Restore access</button>` : m.status === 'Active' ? `<button class="dd-item" data-a="suspend">${ic('clock', 'sm')}Suspend access</button>` : ''}
+        <div class="dd-sep"></div><button class="dd-item danger" data-a="remove">${ic('trash', 'sm')}Remove from organisation</button></div></div>`}</td>
+    </tr>`).join('') : '<tr class="empty-row"><td colspan="7">No members match these filters.</td></tr>';
+    $('#count').textContent = `${rows.length} of ${list.length} members`;
+    $$('#tbl th.sortable').forEach(th => { th.classList.toggle('sort-asc', th.dataset.sort === st.sort && st.dir === 1); th.classList.toggle('sort-desc', th.dataset.sort === st.sort && st.dir === -1); });
+    U.bindDropdowns($('#rows'));
+  }
+  const byRow = el => list.find(m => m.id === el.closest('tr').dataset.m);
+  $('#rows').addEventListener('change', e => {
+    const s = e.target.closest('select[data-f]'); if (!s) return;
+    const m = byRow(s), f = s.dataset.f, old = m[f];
+    if (f === 'role' && old === 'Admin' && list.filter(x => x.role === 'Admin' && x.status === 'Active').length < 2) { s.value = old; toast('An organisation needs at least one active Admin.', 'bad'); return; }
+    m[f] = s.value; save();
+    V.audit(f === 'role' ? 'Role changed' : 'Member team changed', m.name, `${old} → ${s.value}`);
+    render(); toast(`${m.name}: ${f === 'role' ? 'role' : 'team'} changed to ${s.value}.`);
+  });
+  let cf = null;
+  $('#rows').addEventListener('click', e => {
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    const m = byRow(b), a = b.dataset.a; U.closeAll();
+    if (a === 'resend') { V.audit('Member invited', m.email, 'Invite resent'); toast(`Invite for ${m.email} is still active. Ask them to log in with this email.`); return; }
+    if (a === 'restore') { m.status = 'Active'; save(); V.audit('Member access restored', m.name, 'Suspended → Active'); render(); toast(`${m.name} can access the dashboard again.`); return; }
+    const remove = a === 'remove';
+    $('#cfTitle').textContent = remove ? `Remove ${m.name}?` : `Suspend ${m.name}?`;
+    $('#cfSub').textContent = remove ? 'They lose access immediately. Devices assigned to them stay assigned until you reassign them.' : 'They cannot sign in until you restore access. Nothing else changes.';
+    $('#cfOk').textContent = remove ? 'Remove access' : 'Suspend';
+    cf = () => {
+      if (remove) { list = list.filter(x => x !== m); V.audit('Member access removed', m.name, `${m.role}, ${m.team}`); toast(`${m.name} removed from the organisation.`); }
+      else { m.status = 'Suspended'; V.audit('Member access suspended', m.name, 'Active → Suspended'); toast(`${m.name} suspended.`); }
+      save(); render();
+    };
+    U.openModal('confirmModal');
+  });
+  $('#cfOk').addEventListener('click', () => { if (cf) cf(); U.closeModal('confirmModal'); });
+
+  $$('#tbl th.sortable').forEach(th => th.addEventListener('click', () => { if (st.sort === th.dataset.sort) st.dir *= -1; else { st.sort = th.dataset.sort; st.dir = 1; } render(); }));
+  $('#q').addEventListener('input', e => { st.q = e.target.value; render(); });
+  $('#fRole').addEventListener('change', e => { st.role = e.target.value; render(); });
+  $('#fTeam').addEventListener('change', e => { st.team = e.target.value; render(); });
+  $('#fStatus').addEventListener('change', e => { st.status = e.target.value; render(); });
+
+  /* ---------- Invite ---------- */
+  const hint = () => { const r = $('#iRole').value; $('#roleHint').innerHTML = `${ic('info', 'sm')}<span><b>${r === 'Operator' ? 'Operator / Viewer' : r}:</b> ${V.ROLES[r].desc}</span>`; };
+  $('#iRole').addEventListener('change', hint);
+  $('#inviteBtn').addEventListener('click', () => { $('#inviteForm').reset(); $$('#inviteForm .fld').forEach(f => f.classList.remove('err')); $('#iTeam').value = V.TEAMS[0].name; hint(); U.openModal('inviteModal'); });
+  $('#inviteForm').addEventListener('submit', e => {
+    e.preventDefault();
+    $$('#inviteForm .fld').forEach(f => f.classList.remove('err'));
+    const name = $('#iName').value.trim(), email = $('#iEmail').value.trim().toLowerCase();
+    if (!name) { $('#fldName').classList.add('err'); $('#iName').focus(); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || list.some(m => m.email === email)) { $('#fldEmail').classList.add('err'); $('#iEmail').focus(); return; }
+    list.push({ id: 'm' + Date.now(), name, email, role: $('#iRole').value, team: $('#iTeam').value, status: 'Invited', lastH: null });
+    save(); V.audit('Member invited', email, `Invited as ${$('#iRole').value}, ${$('#iTeam').value}`);
+    U.closeModal('inviteModal'); render(); toast(`Invite created. ${email} joins when they log in with this email.`);
+  });
+  $('#exportBtn').addEventListener('click', () => {
+    U.downloadCSV('voltguard-members.csv', [['name', 'email', 'role', 'team', 'status', 'last_active']].concat(list.map(m => [m.name, m.email, m.role, m.team, m.status, m.status === 'Invited' ? '' : ago(m.lastH)])));
+    V.audit('Members exported', `${list.length} members`, 'CSV'); toast('Member list exported to CSV.');
+  });
+  render();
+});
+</script>
+</body>
+</html>

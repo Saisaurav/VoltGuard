@@ -1,0 +1,15 @@
+Atmospheric backgrounds. Not photographs of the VoltGuard device.
+
+forest-800.jpg, forest-1600.jpg
+  Misty forest. Unsplash image photo-1448375240586-882707db888b
+  https://unsplash.com/license — free to use, including commercially. Attribution not required.
+
+canopy-800.jpg, canopy-1600.jpg
+  Conifer ridge at dusk. Unsplash image photo-1511497584788-876760111969
+  https://unsplash.com/license
+
+lines-800.jpg, lines-1600.jpg
+  Transmission towers. Unsplash image photo-1473341304170-971dccb5ac1e
+  https://unsplash.com/license
+
+Files are progressive JPEGs at 1600 and 800 pixels wide, 16:10, quality 64.

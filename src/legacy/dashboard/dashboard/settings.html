@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Settings · VoltGuard Fleet Dashboard</title>
+<meta name="description" content="VoltGuard organisational fleet dashboard - Settings.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 24'%3E%3Cpath d='M10 1 19 4v7c0 6-4 10-9 12C5 21 1 17 1 11V4z' fill='%231f1d14' stroke='%23e0b25a' stroke-width='1.6'/%3E%3Cpath d='M11 5 6 13h4l-1 6 5-8h-4z' fill='%23e0b25a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/intro.css">
+<script src="js/intro.js"></script>
+</head>
+<body data-page="settings">
+<aside id="sidebar"></aside>
+<div class="main">
+  <header id="topbar"></header>
+  <main class="content" id="content">
+
+    <section class="page-head">
+      <div>
+        <h1>Settings</h1>
+        <p>Organisation details, device rules, notifications, data handling and your profile.</p>
+      </div>
+    </section>
+
+    <div class="settings-layout">
+      <nav class="settings-nav" id="setNav" aria-label="Settings sections">
+        <a href="#org" class="active"><svg class="icon sm"><use href="#i-building"/></svg>Organisation</a>
+        <a href="#device"><svg class="icon sm"><use href="#i-device"/></svg>Device settings</a>
+        <a href="#notify"><svg class="icon sm"><use href="#i-bell"/></svg>Notifications</a>
+        <a href="#data"><svg class="icon sm"><use href="#i-database"/></svg>Data management</a>
+        <a href="#profile"><svg class="icon sm"><use href="#i-user"/></svg>Profile</a>
+      </nav>
+
+      <form id="setForm" novalidate>
+        <section class="set-section card" id="org">
+          <div class="card-head"><div><h2>Organisation</h2><p>Shown on reports and to invited members.</p></div></div>
+          <div class="set-row"><div class="sr-text"><strong>Organisation name</strong><span>Appears in the sidebar and on exported reports.</span></div><div class="sr-ctl"><input class="input" data-k="orgName" maxlength="60" aria-label="Organisation name"></div></div>
+          <div class="set-row"><div class="sr-text"><strong>Organisation type</strong><span>Shown on reports and invitations.</span></div><div class="sr-ctl"><select class="select" data-k="orgType" style="width:240px" aria-label="Organisation type"><option>Forest department</option><option>Electrical utility</option><option>Wildlife conservation</option><option>Agricultural safety</option><option>Research institution</option><option>Other</option></select></div></div>
+          <div class="set-row"><div class="sr-text"><strong>Time zone</strong><span>Used to display timestamps. Devices record in UTC.</span></div><div class="sr-ctl"><select class="select" data-k="tz" style="width:240px" aria-label="Time zone"><option>Asia/Kolkata (UTC+05:30)</option><option>UTC</option><option>Europe/London (UTC+00:00)</option><option>Africa/Nairobi (UTC+03:00)</option><option>America/Sao_Paulo (UTC−03:00)</option></select></div></div>
+          <div class="set-row"><div class="sr-text"><strong>Divisions</strong><span>Teams devices and members are grouped into.</span></div><div class="sr-ctl" id="divList" style="flex-wrap:wrap;justify-content:flex-end;max-width:360px"></div></div>
+        </section>
+
+        <section class="set-section card" id="device">
+          <div class="card-head"><div><h2>Device settings</h2><p>Rules that decide each device's status across the dashboard.</p></div></div>
+          <div class="set-row"><div class="sr-text"><strong>Sync overdue after</strong><span>A device shows “Sync overdue” when it hasn't uploaded for this long.</span></div><div class="sr-ctl"><input class="input num" type="number" min="12" max="240" data-k="syncThresholdH" aria-label="Sync overdue threshold in hours"><span class="unit">hours</span></div></div>
+          <div class="set-row"><div class="sr-text"><strong>Mark offline after</strong><span>Must be longer than the overdue threshold.</span></div><div class="sr-ctl"><input class="input num" type="number" min="2" max="60" data-k="offlineDays" aria-label="Offline threshold in days"><span class="unit">days</span></div></div>
+          <div class="set-row"><div class="sr-text"><strong>Low battery below</strong><span>Battery level reported at the last sync.</span></div><div class="sr-ctl"><input class="input num" type="number" min="5" max="50" data-k="lowBattery" aria-label="Low battery threshold in percent"><span class="unit">%</span></div></div>
+          <div class="set-row"><div class="sr-text"><strong>Install firmware updates automatically</strong><span>Approved updates install at the device's next sync.</span></div><div class="sr-ctl"><label class="switch"><input type="checkbox" data-k="autoFw" aria-label="Automatic firmware updates"><span></span></label></div></div>
+          <div class="set-row"><div class="sr-text"><strong>Current firmware</strong><span id="fwInfo"></span></div><div class="sr-ctl"><a class="btn sm" href="devices.html?fw=outdated">View outdated devices</a></div></div>
+        </section>
+
+        <section class="set-section card" id="notify">
+          <div class="card-head"><div><h2>Notifications</h2><p>Which events reach you, and how.</p></div></div>
+          <div class="set-row"><div class="sr-text"><strong>Unusually high readings</strong><span>A record above the review threshold arrives at sync.</span></div><div class="sr-ctl"><label class="switch"><input type="checkbox" data-k="nHigh" aria-label="Notify on unusually high readings"><span></span></label></div></div>
+          <div class="set-row"><div class="sr-text"><strong>Sync overdue and offline devices</strong><span>When a device crosses the thresholds above.</span></div><div class="sr-ctl"><label class="switch"><input type="checkbox" data-k="nSync" aria-label="Notify on sync problems"><span></span></label></div></div>
+          <div class="set-row"><div class="sr-text"><strong>Low battery</strong><span>When a device reports battery below the threshold.</span></div><div class="sr-ctl"><label class="switch"><input type="checkbox" data-k="nBatt" aria-label="Notify on low battery"><span></span></label></div></div>
+          <div class="set-row"><div class="sr-text"><strong>Firmware available</strong><span>When a newer firmware version is released.</span></div><div class="sr-ctl"><label class="switch"><input type="checkbox" data-k="nFw" aria-label="Notify on firmware"><span></span></label></div></div>
+          <div class="set-row"><div class="sr-text"><strong>Delivery</strong><span>Where notifications are sent.</span></div><div class="sr-ctl"><select class="select" data-k="channel" style="width:240px" aria-label="Notification delivery"><option>In-app and email</option><option>In-app only</option><option>Email only</option></select></div></div>
+          <div class="set-row"><div class="sr-text"><strong>Daily summary email</strong><span>One email each morning with the previous day's activity.</span></div><div class="sr-ctl"><label class="switch"><input type="checkbox" data-k="digest" aria-label="Daily summary email"><span></span></label></div></div>
+        </section>
+
+        <section class="set-section card" id="data">
+          <div class="card-head"><div><h2>Data management</h2><p>How long uploaded records are kept, and exports of everything.</p></div></div>
+          <div class="set-row"><div class="sr-text"><strong>Keep log records for</strong><span>Older records are deleted from the server. Devices hold only records not yet uploaded.</span></div><div class="sr-ctl"><select class="select" data-k="retention" style="width:240px" aria-label="Record retention"><option>6 months</option><option>1 year</option><option>2 years</option><option>5 years</option><option>Keep indefinitely</option></select></div></div>
+          <div class="set-row"><div class="sr-text"><strong>Export all records</strong><span id="exportInfo"></span></div><div class="sr-ctl"><button class="btn sm" type="button" id="exportAll"><svg class="icon sm"><use href="#i-download"/></svg>Export CSV</button></div></div>
+        </section>
+
+        <section class="set-section card" id="profile">
+          <div class="card-head"><div><h2>Profile</h2><p>Your own account.</p></div></div>
+          <div class="set-row"><div class="sr-text"><strong>Name</strong><span>Shown in the audit log and on reviews.</span></div><div class="sr-ctl"><input class="input" data-k="userName" maxlength="60" aria-label="Your name"></div></div>
+          <div class="set-row"><div class="sr-text"><strong>Email</strong><span>The address you sign in with.</span></div><div class="sr-ctl"><input class="input" data-k="userEmail" type="email" maxlength="80" aria-label="Your email" disabled></div></div>
+          <div class="set-row"><div class="sr-text"><strong>Role</strong><span>Only another Admin can change your role.</span></div><div class="sr-ctl"><span class="pill accent nodot" id="roleTag"></span></div></div>
+          <div class="set-row"><div class="sr-text"><strong>Date format</strong><span>How dates appear in tables and reports.</span></div><div class="sr-ctl"><select class="select" data-k="dateFmt" style="width:240px" aria-label="Date format"><option>07 Dec 2026</option><option>2026-12-07</option><option>12/07/2026</option></select></div></div>
+        </section>
+
+        <div class="save-bar" id="saveBar" role="status"><span><b id="dirtyN">0</b> unsaved change<span id="dirtyS">s</span></span><div style="display:flex;gap:8px"><button class="btn" type="button" id="discardBtn">Discard</button><button class="btn btn-primary" type="submit"><svg class="icon sm"><use href="#i-check"/></svg>Save changes</button></div></div>
+      </form>
+    </div>
+
+    <footer class="page-foot">
+      <span>VoltGuard Fleet Dashboard</span>
+    </footer>
+  </main>
+</div>
+<script src="../../site/assets/firebase-config.js"></script>
+<script src="../../site/assets/vg-firebase.js"></script>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+window.VG.ready.then(function () {
+  'use strict';
+  const V = window.VG, U = window.VGUI;
+  const { $, $$, esc, toast, num } = U;
+  const DEF = { orgName: V.ORG.name, orgType: V.ORG.type, tz: 'Asia/Kolkata (UTC+05:30)', autoFw: false, syncThresholdH: V.SETTINGS_DEFAULT.syncThresholdH, nHigh: true, nSync: true, nBatt: true, nFw: false, channel: 'In-app and email', digest: true, retention: '2 years', userName: V.USER.name, userEmail: V.USER.email, dateFmt: '07 Dec 2026' };
+  const LABEL = { orgName: 'Organisation name', orgType: 'Organisation type', tz: 'Time zone', syncThresholdH: 'Sync overdue threshold', offlineDays: 'Offline threshold', lowBattery: 'Low-battery threshold', autoFw: 'Automatic firmware updates', nHigh: 'High-reading notifications', nSync: 'Sync notifications', nBatt: 'Low-battery notifications', nFw: 'Firmware notifications', channel: 'Notification delivery', digest: 'Daily summary email', retention: 'Record retention', userName: 'Profile name', userEmail: 'Profile email', dateFmt: 'Date format' };
+  const TH = ['syncThresholdH', 'offlineDays', 'lowBattery'];
+  const strip = o => { const c = {}; Object.keys(o).forEach(k => { if (o[k] !== undefined && o[k] !== null) c[k] = o[k]; }); return c; };
+  const current = () => { const p = V.prefs(); return Object.assign({}, DEF, strip(p), V.SETTINGS); };
+  let saved = current();
+  const fields = $$('[data-k]');
+  const read = el => el.type === 'checkbox' ? el.checked : el.type === 'number' ? +el.value : el.value;
+  function fill(v) { fields.forEach(el => { const k = el.dataset.k; if (el.type === 'checkbox') el.checked = !!v[k]; else el.value = v[k]; }); dirty(); }
+  function changes() { return fields.filter(el => read(el) !== saved[el.dataset.k]); }
+  function dirty() { const n = changes().length; $('#saveBar').classList.toggle('show', n > 0); $('#dirtyN').textContent = n; $('#dirtyS').textContent = n === 1 ? '' : 's'; }
+  fields.forEach(el => el.addEventListener(el.tagName === 'SELECT' || el.type === 'checkbox' ? 'change' : 'input', dirty));
+
+  $('#divList').innerHTML = V.TEAMS.map(t => `<span class="pill nodot" style="background:rgba(239,233,216,.05);color:var(--text-2)"><i style="width:7px;height:7px;border-radius:2px;background:${t.color};display:inline-block"></i>${esc(t.name)}</span>`).join('');
+  const devs = V.devices(); const outdated = devs.filter(d => d.firmware && d.firmware !== V.FIRMWARE_CURRENT).length;
+  $('#fwInfo').textContent = `${V.FIRMWARE_CURRENT} · ${outdated} device${outdated === 1 ? '' : 's'} on an older version`;
+  $('#exportInfo').textContent = `${num(V.allRecords().length)} uploaded records from ${devs.filter(d => d.hours != null).length} devices, all fields, as CSV.`;
+  $('#roleTag').textContent = V.USER.role;
+
+  $('#setForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const v = {}; fields.forEach(el => { v[el.dataset.k] = read(el); });
+    const bad = (k, m) => { const el = $(`[data-k="${k}"]`); el.focus(); el.style.borderColor = 'var(--bad)'; setTimeout(() => { el.style.borderColor = ''; }, 2500); toast(m, 'bad'); };
+    if (!v.orgName.trim()) return bad('orgName', 'Enter an organisation name.');
+    if (!(v.syncThresholdH >= 12 && v.syncThresholdH <= 240)) return bad('syncThresholdH', 'Sync overdue must be between 12 and 240 hours.');
+    if (!(v.offlineDays >= 2 && v.offlineDays <= 60)) return bad('offlineDays', 'Offline must be between 2 and 60 days.');
+    if (v.offlineDays * 24 <= v.syncThresholdH) return bad('offlineDays', 'Offline must be longer than the sync overdue threshold.');
+    if (!(v.lowBattery >= 5 && v.lowBattery <= 50)) return bad('lowBattery', 'Low battery must be between 5% and 50%.');
+    if (!v.userName.trim()) return bad('userName', 'Enter your name.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.userEmail)) return bad('userEmail', 'Enter a valid email address.');
+    const ch = changes();
+    const p = {}; Object.keys(v).filter(k => !TH.includes(k)).forEach(k => { p[k] = v[k]; });
+    p.thresholds = { syncThresholdH: v.syncThresholdH, offlineDays: v.offlineDays, lowBattery: v.lowBattery };
+    V.savePrefs(p);
+    ch.forEach(el => { const k = el.dataset.k, unit = k === 'syncThresholdH' ? ' h' : k === 'offlineDays' ? ' days' : k === 'lowBattery' ? '%' : ''; const f = x => typeof x === 'boolean' ? (x ? 'On' : 'Off') : x + unit; V.audit('Settings modified', LABEL[k], `${f(saved[k])} → ${f(v[k])}`); });
+    saved = current(); dirty();
+    toast(ch.some(el => TH.includes(el.dataset.k)) ? 'Settings saved. Device statuses now use the new thresholds.' : 'Settings saved.');
+    if (ch.some(el => /orgName|userName/.test(el.dataset.k))) setTimeout(() => location.reload(), 900);
+  });
+  $('#discardBtn').addEventListener('click', () => { fill(saved); toast('Changes discarded.'); });
+  window.addEventListener('beforeunload', e => { if (changes().length) { e.preventDefault(); e.returnValue = ''; } });
+
+  $('#exportAll').addEventListener('click', () => {
+    const recs = V.allRecords();
+    U.downloadCSV('voltguard-all-records.csv', [['device_id', 'record', 'timestamp_utc', 'baseline_raw', 'raw', 'adjusted_raw', 'peak_raw', 'mode', 'samples', 'battery_pct', 'firmware', 'site', 'review_status', 'operator_note']]
+      .concat(recs.map(r => [r.deviceId, r.seq, new Date(r.ms).toISOString(), r.baseline, r.raw, r.adjusted, r.peak, r.mode, r.samples, r.battery, r.firmware, r.site || '', V.REVIEW[r.review].label, r.note || ''])));
+    V.audit('Records exported', 'All devices', `${recs.length} records, all time (CSV)`);
+    toast(`Exported ${num(recs.length)} records.`);
+  });
+
+  /* section nav highlight */
+  const secs = $$('.set-section'), links = $$('#setNav a');
+  links.forEach(a => a.addEventListener('click', e => { e.preventDefault(); $(a.getAttribute('href')).scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
+  const spy = () => { let cur = secs[0].id; secs.forEach(s => { if (s.getBoundingClientRect().top < 140) cur = s.id; }); links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur)); };
+  (document.querySelector('.main') || window).addEventListener('scroll', spy, { passive: true }); window.addEventListener('scroll', spy, { passive: true });
+  fill(saved);
+  if (V.USER.role !== 'Admin') {
+    $$('#org [data-k], #device [data-k], #data [data-k]').forEach(el => { el.disabled = true; el.title = 'Only an Admin can change organisation settings.'; });
+    $('#org .card-head p').textContent = 'Only an Admin can change organisation-wide settings.';
+  }
+  if (U.hash && $(U.hash)) setTimeout(() => $(U.hash).scrollIntoView(), 50);
+});
+</script>
+</body>
+</html>

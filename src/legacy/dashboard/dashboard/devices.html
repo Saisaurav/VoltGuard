@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Devices · VoltGuard Fleet Dashboard</title>
+<meta name="description" content="VoltGuard organisational fleet dashboard - Devices.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 24'%3E%3Cpath d='M10 1 19 4v7c0 6-4 10-9 12C5 21 1 17 1 11V4z' fill='%231f1d14' stroke='%23e0b25a' stroke-width='1.6'/%3E%3Cpath d='M11 5 6 13h4l-1 6 5-8h-4z' fill='%23e0b25a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/intro.css">
+<script src="js/intro.js"></script>
+</head>
+<body data-page="devices">
+<aside id="sidebar"></aside>
+<div class="main">
+  <header id="topbar"></header>
+  <main class="content" id="content">
+
+    <section class="page-head">
+      <div>
+        <h1>Devices</h1>
+        <p>Every VoltGuard unit registered to your organisation, with its assignment, sync and battery condition.</p>
+      </div>
+      <div class="head-actions">
+        <button class="btn" id="exportBtn" type="button"><svg class="icon sm"><use href="#i-download"/></svg>Export list</button>
+        <button class="btn" id="importBtn" type="button"><svg class="icon sm"><use href="#i-upload"/></svg>Bulk import CSV</button>
+        <button class="btn btn-primary" id="addBtn" type="button"><svg class="icon sm"><use href="#i-plus"/></svg>Add device</button>
+      </div>
+    </section>
+
+    <div class="chips" id="chips" role="group" aria-label="Filter by status"></div>
+
+    <article class="card">
+      <div class="toolbar">
+        <div class="field-search">
+          <svg class="icon sm"><use href="#i-search"/></svg>
+          <label for="q" class="sr-only">Search devices</label>
+          <input id="q" type="search" placeholder="Device ID, serial number or assignee">
+        </div>
+        <label for="fTeam" class="sr-only">Division</label>
+        <select id="fTeam" class="select"><option value="">All divisions</option></select>
+        <label for="fBatt" class="sr-only">Battery</label>
+        <select id="fBatt" class="select">
+          <option value="">Any battery</option>
+          <option value="low">Low battery</option>
+          <option value="mid">Low to 50%</option>
+          <option value="high">Above 50%</option>
+        </select>
+        <label for="fFw" class="sr-only">Firmware</label>
+        <select id="fFw" class="select"><option value="">Any firmware</option></select>
+        <button class="btn btn-ghost" id="clearBtn" type="button"><svg class="icon sm"><use href="#i-x"/></svg>Clear</button>
+        <span class="count" id="count"></span>
+      </div>
+      <div class="table-scroll">
+        <table class="table" id="devTable">
+          <thead>
+            <tr>
+              <th class="sortable" data-sort="id">Device ID / name</th>
+              <th class="sortable" data-sort="serial">Serial no.</th>
+              <th class="sortable" data-sort="assignedTo">Assigned to</th>
+              <th class="sortable" data-sort="team">Division</th>
+              <th class="sortable" data-sort="status">Status</th>
+              <th class="sortable" data-sort="battery">Battery</th>
+              <th class="sortable" data-sort="firmware">Firmware</th>
+              <th class="sortable" data-sort="hours">Last sync</th>
+              <th class="sortable" data-sort="storage">Storage used</th>
+              <th><span class="sr-only">Open</span></th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <span id="pageInfo"></span>
+        <div class="pager-btns" id="pagerBtns"></div>
+      </div>
+    </article>
+
+
+  </main>
+</div>
+<!-- Add device -->
+<div class="modal" id="addModal" role="dialog" aria-modal="true" aria-labelledby="addTitle">
+  <div class="modal-bg" data-close></div>
+  <form class="modal-box" id="addForm" novalidate>
+    <div class="modal-head">
+      <div><h2 id="addTitle">Add device</h2><p>Register a VoltGuard unit to Greenwood Forest Department by its serial number.</p></div>
+      <button class="icon-btn" type="button" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="fld" id="fldSerial">
+          <label for="aSerial">Serial number <em>*</em></label>
+          <input id="aSerial" placeholder="VGX-261234K" maxlength="16">
+          <div class="hint">Printed on the device label.</div>
+          <div class="msg"></div>
+        </div>
+        <div class="fld" id="fldId">
+          <label for="aId">Device ID <em>*</em></label>
+          <input id="aId" maxlength="10">
+          <div class="hint">Next free ID is suggested.</div>
+          <div class="msg"></div>
+        </div>
+        <div class="fld" id="fldTeam">
+          <label for="aTeam">Division <em>*</em></label>
+          <select id="aTeam"></select>
+          <div class="msg">Choose a division.</div>
+        </div>
+        <div class="fld">
+          <label for="aTo">Assigned person or team</label>
+          <input id="aTo" list="assigneeList" placeholder="e.g. Field Team A">
+          <datalist id="assigneeList"></datalist>
+        </div>
+      </div>
+      <div class="note-bar" style="margin:16px 0 0">
+        <svg class="icon sm"><use href="#i-info"/></svg>
+        <span>Each unit's ID and secret key are set at manufacture, and the serial links it to your organisation. The device shows <b>Awaiting first sync</b> until it uploads records.</span>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" type="button" data-close>Cancel</button>
+      <button class="btn btn-primary" type="submit"><svg class="icon sm"><use href="#i-plus"/></svg>Add device</button>
+    </div>
+  </form>
+</div>
+
+<!-- Bulk CSV import -->
+<div class="modal" id="csvModal" role="dialog" aria-modal="true" aria-labelledby="csvTitle">
+  <div class="modal-bg" data-close></div>
+  <div class="modal-box wide">
+    <div class="modal-head">
+      <div><h2 id="csvTitle">Bulk import devices (CSV)</h2><p>Add many units at once. The file is read in your browser and never uploaded.</p></div>
+      <button class="icon-btn" type="button" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <label class="drop" id="drop" for="csvFile">
+        <input type="file" id="csvFile" accept=".csv,text/csv">
+        <svg class="icon" style="color:var(--warn)"><use href="#i-upload"/></svg>
+        <div><strong>Choose a CSV file</strong> or drop it here</div>
+        <div class="muted" id="fileName" style="font-size:12px;margin-top:4px">No file selected</div>
+      </label>
+      <p style="font-size:12.5px;margin-top:14px"><strong>Format.</strong> One device per row with a header line. <span class="muted">device_id is optional; a free ID is assigned when blank. division must be North, South or East.</span></p>
+      <div class="code-sample">serial,device_id,division,assigned_to
+VGX-268801K,VG-051,North,Field Team A
+VGX-268802M,,South,Lena Ortiz</div>
+      <button class="link" type="button" id="tplBtn"><svg class="icon sm"><use href="#i-download"/></svg>Download template</button>
+      <div class="import-result" id="importResult"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" type="button" data-close>Cancel</button>
+      <button class="btn btn-primary" type="button" id="doImport" disabled><svg class="icon sm"><use href="#i-upload"/></svg>Add valid rows</button>
+    </div>
+  </div>
+</div>
+<script src="../../site/assets/firebase-config.js"></script>
+<script src="../../site/assets/vg-firebase.js"></script>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+window.VG.ready.then(function () {
+  'use strict';
+  const V = window.VG, U = window.VGUI;
+  const { $, $$, esc, ic, toast, ago } = U;
+  const PAGE_SIZE = 12;
+
+  const STATUS_CHIPS = [
+    { key: '', label: 'All', dot: null },
+    { key: 'ok', label: 'Syncing normally', dot: 'var(--ok)' },
+    { key: 'overdue', label: 'Sync overdue', dot: 'var(--warn)' },
+    { key: 'lowbatt', label: 'Low battery', dot: 'var(--warn)' },
+    { key: 'offline', label: 'Offline', dot: 'var(--bad)' },
+    { key: 'new', label: 'Awaiting first sync', dot: 'var(--info)' },
+    { key: 'retired', label: 'Retired / lost', dot: 'var(--neutral)' }
+  ];
+  const STATUS_ORDER = { offline: 0, lost: 1, overdue: 2, lowbatt: 3, new: 4, ok: 5, retired: 6 };
+
+  // ---- state (seeded from the URL so Overview links land filtered) ----
+  const qs = U.params;
+  const urlStatus = qs.get('status');
+  const st = {
+    q: qs.get('q') || '',
+    status: urlStatus === 'synced' ? 'ok' : (urlStatus === 'active' ? 'active' : (urlStatus || '')),
+    team: qs.get('team') || '', batt: qs.get('batt') || '', fw: qs.get('fw') || '',
+    sort: 'id', dir: 1, page: 1, flash: null
+  };
+
+  // ---- filter controls ----
+  V.TEAMS.forEach(t => $('#fTeam').insertAdjacentHTML('beforeend', `<option value="${t.key}">${esc(t.name)}</option>`));
+  [...new Set(V.devices().map(d => d.firmware).filter(Boolean))].sort().reverse()
+    .forEach(f => $('#fFw').insertAdjacentHTML('beforeend', `<option value="${f}">${f}${f === V.FIRMWARE_CURRENT ? ' (current)' : ''}</option>`));
+  $('#q').value = st.q; $('#fTeam').value = st.team; $('#fBatt').value = st.batt; $('#fBatt option[value=low]').textContent = `Below ${V.SETTINGS.lowBattery}%`; $('#fBatt option[value=mid]').textContent = `${V.SETTINGS.lowBattery}–50%`; $('#fFw').insertAdjacentHTML('beforeend', '<option value="outdated">Update available</option>'); $('#fFw').value = st.fw;
+
+  const matchStatus = (d, s) => {
+    if (!s) return true;
+    const k = V.statusOf(d).key;
+    if (s === 'active') return d.hours != null && d.hours < 24 && d.state === 'active';
+    if (s === 'retired') return k === 'retired' || k === 'lost';
+    if (s === 'overdue') return k === 'overdue' || k === 'offline'; // offline devices are also overdue
+    return k === s;
+  };
+
+  function filtered(ignoreStatus) {
+    const q = st.q.trim().toLowerCase();
+    const team = st.team && V.teamByKey(st.team);
+    return V.devices().filter(d =>
+      (!q || [d.id, d.serial, d.assignedTo, d.name].join(' ').toLowerCase().includes(q)) &&
+      (!team || d.team === team.name) &&
+      (ignoreStatus || matchStatus(d, st.status)) &&
+      (!st.batt || (d.battery != null && (st.batt === 'low' ? d.battery < V.SETTINGS.lowBattery : st.batt === 'mid' ? d.battery >= V.SETTINGS.lowBattery && d.battery <= 50 : d.battery > 50))) &&
+      (!st.fw || (st.fw === 'outdated' ? d.firmware && d.firmware !== V.FIRMWARE_CURRENT : d.firmware === st.fw)));
+  }
+
+  function renderChips() {
+    const pool = filtered(true);
+    const chips = STATUS_CHIPS.slice();
+    if (st.status === 'active') chips.splice(1, 0, { key: 'active', label: 'Active (24 h)', dot: 'var(--ok)' });
+    $('#chips').innerHTML = chips.map(c => {
+      const n = pool.filter(d => matchStatus(d, c.key)).length;
+      if (!n && c.key && c.key !== st.status && (c.key === 'new' || c.key === 'retired')) return '';
+      return `<button type="button" class="chip${st.status === c.key ? ' active' : ''}" data-k="${c.key}">${c.dot ? `<i style="background:${c.dot}"></i>` : ''}${c.label} <b>${n}</b></button>`;
+    }).join('');
+    $$('#chips .chip').forEach(b => b.addEventListener('click', () => { st.status = b.dataset.k; st.page = 1; render(); }));
+  }
+
+  function sortVal(d, key) {
+    if (key === 'status') return STATUS_ORDER[V.statusOf(d).key];
+    if (key === 'hours') return d.hours == null ? -1 : d.hours;
+    if (key === 'battery') return d.battery == null ? -1 : d.battery;
+    if (key === 'firmware') return d.firmware || '';
+    if (key === 'id') return parseInt(d.id.replace(/\D/g, ''), 10) || 0;
+    return (d[key] == null ? '' : String(d[key])).toLowerCase();
+  }
+
+  function render() {
+    renderChips();
+    const list = filtered().sort((a, b) => { const x = sortVal(a, st.sort), y = sortVal(b, st.sort); return (x > y ? 1 : x < y ? -1 : 0) * st.dir; });
+    const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+    if (st.page > pages) st.page = pages;
+    const start = (st.page - 1) * PAGE_SIZE, slice = list.slice(start, start + PAGE_SIZE);
+
+    $('#rows').innerHTML = slice.length ? slice.map(d => {
+      const s = V.statusOf(d), off = s.key === 'retired' || s.key === 'lost';
+      const batt = d.battery == null ? '<span class="muted">–</span>' :
+        `<span class="batt${d.battery < V.SETTINGS.lowBattery ? ' low' : d.battery <= 40 ? ' mid' : ''}"><span class="bar"><span style="width:${d.battery}%"></span></span>${d.battery}%</span>`;
+      const fw = d.firmware ? (d.firmware === V.FIRMWARE_CURRENT ? d.firmware : `${d.firmware} <span class="muted" title="Update available">↑</span>`) : '<span class="muted">–</span>';
+      return `<tr data-id="${d.id}" tabindex="0" class="${off ? 'dim' : ''}${st.flash && st.flash.includes(d.id) ? ' flash' : ''}">
+        <td class="id-cell"><strong>${d.id}</strong>${d.name ? `<small>${esc(d.name)}</small>` : ''}</td>
+        <td class="mono muted">${esc(d.serial)}</td>
+        <td>${esc(d.assignedTo || 'Unassigned')}</td>
+        <td>${esc(d.team.replace(' Forest Division', ''))}</td>
+        <td><span class="pill ${s.cls}">${s.label}</span></td>
+        <td>${batt}</td>
+        <td>${fw}</td>
+        <td title="${d.hours == null ? 'No records uploaded yet' : ''}">${ago(d.hours)}</td>
+        <td>${d.hours == null ? '<span class="muted">–</span>' : `<span class="batt${d.storage > 60 ? ' mid' : ''}"><span class="bar"><span style="width:${d.storage}%;${d.storage > 60 ? '' : 'background:var(--info)'}"></span></span>${d.storage}%</span>`}</td>
+        <td><span class="go">${ic('arrow', 'sm')}</span></td>
+      </tr>`;
+    }).join('') : `<tr class="empty-row"><td colspan="10">No devices match these filters. <button class="link" type="button" id="emptyClear">Clear filters</button></td></tr>`;
+
+    $('#count').textContent = `${list.length} of ${V.devices().length} devices`;
+    $('#pageInfo').textContent = list.length ? `Showing ${start + 1}–${start + slice.length} of ${list.length}` : 'No results';
+    let btns = `<button type="button" data-p="${st.page - 1}" ${st.page === 1 ? 'disabled' : ''} aria-label="Previous page">‹</button>`;
+    for (let p = 1; p <= pages; p++) btns += `<button type="button" data-p="${p}" class="${p === st.page ? 'active' : ''}">${p}</button>`;
+    btns += `<button type="button" data-p="${st.page + 1}" ${st.page === pages ? 'disabled' : ''} aria-label="Next page">›</button>`;
+    $('#pagerBtns').innerHTML = btns;
+
+    $$('#devTable th.sortable').forEach(th => {
+      th.classList.toggle('sort-asc', th.dataset.sort === st.sort && st.dir === 1);
+      th.classList.toggle('sort-desc', th.dataset.sort === st.sort && st.dir === -1);
+    });
+    const ec = $('#emptyClear'); if (ec) ec.addEventListener('click', clearFilters);
+    st.flash = null;
+  }
+
+  // ---- events ----
+  $('#rows').addEventListener('click', e => { const tr = e.target.closest('tr[data-id]'); if (tr) U.go('device-detail.html?id=' + tr.dataset.id); });
+  $('#rows').addEventListener('keydown', e => { const tr = e.target.closest('tr[data-id]'); if (tr && e.key === 'Enter') U.go('device-detail.html?id=' + tr.dataset.id); });
+  $('#pagerBtns').addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if (b && !b.disabled) { st.page = +b.dataset.p; render(); } });
+  $$('#devTable th.sortable').forEach(th => th.addEventListener('click', () => {
+    if (st.sort === th.dataset.sort) st.dir *= -1; else { st.sort = th.dataset.sort; st.dir = th.dataset.sort === 'hours' || th.dataset.sort === 'storage' ? -1 : 1; }
+    render();
+  }));
+  let qt; $('#q').addEventListener('input', e => { clearTimeout(qt); qt = setTimeout(() => { st.q = e.target.value; st.page = 1; render(); }, 120); });
+  $('#fTeam').addEventListener('change', e => { st.team = e.target.value; st.page = 1; render(); });
+  $('#fBatt').addEventListener('change', e => { st.batt = e.target.value; st.page = 1; render(); });
+  $('#fFw').addEventListener('change', e => { st.fw = e.target.value; st.page = 1; render(); });
+  function clearFilters() {
+    Object.assign(st, { q: '', status: '', team: '', batt: '', fw: '', page: 1 });
+    $('#q').value = ''; $('#fTeam').value = ''; $('#fBatt').value = ''; $('#fFw').value = '';
+    U.replaceUrl('devices.html');
+    render();
+  }
+  $('#clearBtn').addEventListener('click', clearFilters);
+
+  $('#exportBtn').addEventListener('click', () => {
+    const list = filtered();
+    U.downloadCSV('voltguard-devices.csv', [['device_id', 'name', 'serial', 'division', 'assigned_to', 'status', 'battery_pct', 'firmware', 'last_sync', 'storage_used_pct']]
+      .concat(list.map(d => [d.id, d.name, d.serial, d.team, d.assignedTo, V.statusOf(d).label, d.battery, d.firmware, ago(d.hours), d.hours == null ? '' : d.storage])));
+    V.audit('Device list exported', `${list.length} devices`, 'CSV');
+    toast(`Exported ${list.length} devices to CSV.`);
+  });
+
+
+  // ---- shared validation ----
+  const SERIAL_RE = /^VGX-\d{6}[A-Z]$/;
+  const ID_RE = /^VG-\d{3,4}$/;
+  function checkNew(serial, id, extraSerials, extraIds) {
+    const all = V.devices();
+    if (!SERIAL_RE.test(serial)) return { f: 'serial', m: 'Use the format VGX-123456K.' };
+    if (all.some(d => d.serial === serial) || extraSerials.includes(serial)) return { f: 'serial', m: 'This serial is already registered.' };
+    if (!ID_RE.test(id)) return { f: 'id', m: 'Use the format VG-051.' };
+    if (all.some(d => d.id === id) || extraIds.includes(id)) return { f: 'id', m: 'This device ID is already in use.' };
+    return null;
+  }
+  const nextFree = taken => { let n = parseInt(V.nextDeviceId().slice(3), 10); let id; do { id = 'VG-' + String(n++).padStart(3, '0'); } while (taken.includes(id)); return id; };
+
+  // ---- Add device ----
+  V.TEAMS.forEach(t => $('#aTeam').insertAdjacentHTML('beforeend', `<option value="${t.name}">${esc(t.name)}</option>`));
+  function fillAssignees() {
+    const t = V.teamByName($('#aTeam').value);
+    $('#assigneeList').innerHTML = (t ? t.ops : []).map(o => `<option value="${esc(o)}">`).join('');
+  }
+  $('#aTeam').addEventListener('change', fillAssignees);
+  $('#addBtn').addEventListener('click', () => {
+    $('#addForm').reset();
+    $$('#addForm .fld').forEach(f => f.classList.remove('err'));
+    $('#aId').value = V.nextDeviceId();
+    if (st.team) $('#aTeam').value = V.teamByKey(st.team).name;
+    fillAssignees();
+    U.openModal('addModal');
+  });
+  $('#aSerial').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase(); });
+  $('#aId').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase(); });
+  $('#addForm').addEventListener('submit', e => {
+    e.preventDefault();
+    $$('#addForm .fld').forEach(f => f.classList.remove('err'));
+    const serial = $('#aSerial').value.trim(), id = $('#aId').value.trim();
+    const err = checkNew(serial, id, [], []);
+    if (err) { const f = err.f === 'serial' ? $('#fldSerial') : $('#fldId'); f.classList.add('err'); $('.msg', f).textContent = err.m; $('input', f).focus(); return; }
+    V.addDevices([{ id, serial, team: $('#aTeam').value, assignedTo: $('#aTo').value.trim() || 'Unassigned' }]);
+    U.closeModal('addModal');
+    clearFilters();
+    st.sort = 'id'; st.dir = 1; st.flash = [id];
+    st.page = Math.ceil(V.devices().length / PAGE_SIZE);
+    render();
+    V.audit('Device added', id, `Registered serial ${serial}`);
+    toast(`${id} added to the organisation.`);
+  });
+
+  // ---- Bulk CSV ----
+  let parsed = [];
+  const TEAM_ALIAS = { north: 'North Forest Division', south: 'South Forest Division', east: 'East Forest Division' };
+  function parseCSV(text) {
+    const lines = text.replace(/\r/g, '').split('\n').map(l => l.trim()).filter(Boolean);
+    if (!lines.length) return { error: 'The file is empty.' };
+    const head = lines[0].toLowerCase().split(',').map(s => s.trim());
+    const ix = k => head.indexOf(k);
+    if (ix('serial') < 0 || ix('division') < 0) return { error: 'Header must include at least serial and division.' };
+    if (lines.length > 201) return { error: 'Upload up to 200 rows per file.' };
+    const seenS = [], seenI = [];
+    const rows = lines.slice(1).map((l, n) => {
+      const c = l.split(',').map(s => s.trim());
+      const serial = (c[ix('serial')] || '').toUpperCase();
+      let id = ix('device_id') >= 0 ? (c[ix('device_id')] || '').toUpperCase() : '';
+      const div = TEAM_ALIAS[(c[ix('division')] || '').toLowerCase().replace(' forest division', '')];
+      const to = ix('assigned_to') >= 0 ? c[ix('assigned_to')] || '' : '';
+      const auto = !id;
+      if (auto) id = nextFree(seenI.concat(V.devices().map(d => d.id)));
+      let error = null;
+      if (!div) error = 'Unknown division';
+      else { const e = checkNew(serial, id, seenS, seenI); if (e) error = e.m; }
+      if (!error) { seenS.push(serial); seenI.push(id); } else if (auto) id = '–';
+      return { line: n + 2, serial, id, team: div || c[ix('division')] || '', assignedTo: to || 'Unassigned', error };
+    });
+    return { rows };
+  }
+  function showResult(res) {
+    const box = $('#importResult');
+    if (res.error) { parsed = []; box.innerHTML = `<div class="note-bar bad">${ic('alert', 'sm')}<span>${esc(res.error)}</span></div>`; $('#doImport').disabled = true; return; }
+    parsed = res.rows;
+    const ok = parsed.filter(r => !r.error).length, bad = parsed.length - ok;
+    box.innerHTML = `
+      <div class="import-sum"><span><b>${parsed.length}</b> rows read</span><span style="color:var(--ok)"><b>${ok}</b> ready to add</span>${bad ? `<span style="color:var(--bad)"><b>${bad}</b> with errors (skipped)</span>` : ''}</div>
+      <div class="import-table"><table class="table"><thead><tr><th>Line</th><th>Serial</th><th>Device ID</th><th>Division</th><th>Assigned to</th><th>Check</th></tr></thead><tbody>
+      ${parsed.map(r => `<tr><td>${r.line}</td><td class="mono">${esc(r.serial)}</td><td>${esc(r.id)}</td><td>${esc(r.team.replace(' Forest Division', ''))}</td><td>${esc(r.assignedTo)}</td>
+        <td>${r.error ? `<span class="pill bad">${esc(r.error)}</span>` : '<span class="pill ok">OK</span>'}</td></tr>`).join('')}
+      </tbody></table></div>`;
+    $('#doImport').disabled = !ok;
+    $('#doImport').innerHTML = `${ic('upload', 'sm')}Add ${ok} device${ok === 1 ? '' : 's'}`;
+  }
+  function readFile(file) {
+    if (!file) return;
+    $('#fileName').textContent = file.name;
+    if (!/\.csv$/i.test(file.name)) { showResult({ error: 'Please choose a .csv file.' }); return; }
+    const fr = new FileReader();
+    fr.onload = () => showResult(parseCSV(String(fr.result)));
+    fr.onerror = () => showResult({ error: 'The file could not be read.' });
+    fr.readAsText(file);
+  }
+  $('#importBtn').addEventListener('click', () => {
+    parsed = []; $('#csvFile').value = ''; $('#fileName').textContent = 'No file selected';
+    $('#importResult').innerHTML = ''; $('#doImport').disabled = true; $('#doImport').innerHTML = `${ic('upload', 'sm')}Add valid rows`;
+    U.openModal('csvModal');
+  });
+  $('#csvFile').addEventListener('change', e => readFile(e.target.files[0]));
+  const drop = $('#drop');
+  ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', e => readFile(e.dataTransfer.files[0]));
+  $('#tplBtn').addEventListener('click', () => U.downloadCSV('voltguard-device-import-template.csv', [['serial', 'device_id', 'division', 'assigned_to'], ['VGX-268801K', 'VG-051', 'North', 'Field Team A'], ['VGX-268802M', '', 'South', 'Lena Ortiz']]));
+  $('#doImport').addEventListener('click', () => {
+    const ok = parsed.filter(r => !r.error);
+    if (!ok.length) return;
+    V.addDevices(ok.map(r => ({ id: r.id, serial: r.serial, team: r.team, assignedTo: r.assignedTo })));
+    U.closeModal('csvModal');
+    clearFilters();
+    st.status = 'new'; st.flash = ok.map(r => r.id);
+    render();
+    V.audit('Devices imported', `${ok.length} devices`, 'Bulk CSV import');
+    toast(`${ok.length} device${ok.length === 1 ? '' : 's'} added from CSV.`);
+  });
+
+  render();
+  if (qs.get('add') === '1') $('#addBtn').click();
+});
+</script>
+</body>
+</html>

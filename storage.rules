@@ -1,0 +1,35 @@
+rules_version = '2';
+// VoltGuard Cloud Storage rules. Only institution map images are stored.
+// Path: orgs/{orgId}/maps/{mapId}/{imageVersion}.{png|jpg|webp}
+// Membership and role are read from Firestore (cross-service rules).
+service firebase.storage {
+  match /b/{bucket}/o {
+    function member(org) {
+      return firestore.get(/databases/(default)/documents/orgs/$(org)/members/$(request.auth.uid)).data;
+    }
+    function isMember(org) {
+      return request.auth != null
+        && firestore.exists(/databases/(default)/documents/orgs/$(org)/members/$(request.auth.uid))
+        && member(org).status == 'Active';
+    }
+    function isAdmin(org) { return isMember(org) && member(org).role == 'Admin'; }
+
+    match /orgs/{org}/maps/{mapId}/{file} {
+      allow read: if isMember(org);
+      // New objects only (each replacement is a new imageVersion), images up to 10 MB.
+      allow create: if isAdmin(org)
+        && resource == null
+        && mapId.matches('^[A-Za-z0-9_-]{1,64}$')
+        && file.matches('^[0-9]{1,6}[.](png|jpg|webp)$')
+        && request.resource.size > 0 && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/(png|jpeg|webp)');
+      allow update: if false;
+      allow delete: if isAdmin(org);
+    }
+
+    // Everything else is closed.
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

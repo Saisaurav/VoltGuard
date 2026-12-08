@@ -1,0 +1,1 @@
+window.VG_FIREBASE_CONFIG = { apiKey: "AIzaSyCVktleOTQWOizLwLm7jOsq9_rlbaUvISE", authDomain: "voltguard-9e76b.firebaseapp.com", projectId: "voltguard-9e76b", storageBucket: "voltguard-9e76b.firebasestorage.app", messagingSenderId: "353575452357", appId: "1:353575452357:web:d5e240c1c5a1c194d77aac" };

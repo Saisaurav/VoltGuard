@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fleet Overview · VoltGuard Fleet Dashboard</title>
+<meta name="description" content="VoltGuard organisational fleet dashboard - Fleet Overview.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 24'%3E%3Cpath d='M10 1 19 4v7c0 6-4 10-9 12C5 21 1 17 1 11V4z' fill='%231f1d14' stroke='%23e0b25a' stroke-width='1.6'/%3E%3Cpath d='M11 5 6 13h4l-1 6 5-8h-4z' fill='%23e0b25a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/intro.css">
+<script src="js/intro.js"></script>
+</head>
+<body data-page="overview">
+<aside id="sidebar"></aside>
+<div class="main">
+  <header id="topbar"></header>
+  <main class="content" id="content">
+
+    <section class="page-head">
+      <div>
+        <h1>Fleet Overview</h1>
+        <div class="page-meta">
+          <span><svg class="icon sm"><use href="#i-building"/></svg><span id="orgName"></span></span>
+          <span><svg class="icon sm"><use href="#i-calendar"/></svg><span id="periodText"></span></span>
+          <span><i class="live-dot"></i><span id="updatedText"></span></span>
+        </div>
+      </div>
+      <div class="head-actions">
+        <div class="select-wrap">
+          <svg class="icon sm"><use href="#i-calendar"/></svg>
+          <label for="rangeSelect" class="sr-only">Reporting period</label>
+          <select id="rangeSelect" class="select">
+            <option value="7">Last 7 days</option>
+            <option value="30" selected>Last 30 days</option>
+            <option value="90">Last 90 days</option>
+          </select>
+        </div>
+        <button class="btn" id="exportBtn" type="button"><svg class="icon sm"><use href="#i-download"/></svg>Export summary</button>
+        <a class="btn btn-primary" href="devices.html?add=1"><svg class="icon sm"><use href="#i-plus"/></svg>Add device</a>
+      </div>
+    </section>
+
+    <section class="stats" id="stats" aria-label="Fleet statistics"></section>
+
+    <section class="grid g-2-1">
+      <article class="card">
+        <div class="card-head">
+          <div><h2>Log events</h2><p>Records uploaded by all devices after each sync.</p></div>
+          <div class="seg" id="granSeg" role="group" aria-label="Granularity">
+            <button type="button" data-v="day" class="active">Daily</button>
+            <button type="button" data-v="week">Weekly</button>
+            <button type="button" data-v="month">Monthly</button>
+          </div>
+        </div>
+        <div class="chart-meta">
+          <div><span>Logged events</span><strong id="mTotal">–</strong></div>
+          <div><span>Daily average</span><strong id="mAvg">–</strong></div>
+          <div><span style="white-space:nowrap">Unusually high <span class="info-i" data-tip="Adjusted reading (raw minus baseline) of 300 raw units or more. Field intensity, not voltage."><svg class="icon"><use href="#i-info"/></svg></span></span><strong id="mHigh">–</strong></div>
+        </div>
+        <div id="evLegend"></div>
+        <div class="chart-box"><svg class="svg-chart" id="evChart" role="img" aria-label="Logged events per period"></svg></div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <div><h2>Fleet health</h2><p>Current condition of registered devices.</p></div>
+          <a class="link" href="devices.html">Devices<svg class="icon sm"><use href="#i-arrow"/></svg></a>
+        </div>
+        <div class="card-body grow">
+          <div class="donut-wrap">
+            <div class="donut"><svg id="donutSvg" role="img" aria-label="Fleet health"></svg><div class="donut-center"><div><strong id="healthPct">–</strong><span>healthy</span></div></div></div>
+            <div class="legend" id="healthLegend"></div>
+          </div>
+          <div style="margin-top:18px">
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:7px"><span>Firmware</span><span id="fwText"></span></div>
+            <div class="stack-bar" id="fwBar"></div>
+            <div class="legend-row in" id="fwLegend" style="margin-top:8px"></div>
+          </div>
+          <div class="chart-meta" style="padding:16px 0 0;border-top:1px solid var(--line);margin-top:16px" id="healthMeta"></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="grid g-1-1">
+      <article class="card">
+        <div class="card-head">
+          <div><h2>Needs attention</h2><p>Recorded history after sync, not live hazard warnings.</p></div>
+          <a class="link" href="alerts.html">All alerts<svg class="icon sm"><use href="#i-arrow"/></svg></a>
+        </div>
+        <div class="tabs" id="attnTabs" role="tablist"></div>
+        <div class="list" id="attnList" style="min-height:260px"></div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <div><h2>Recent activity</h2><p>Syncs, reviews and changes across the fleet.</p></div>
+          <a class="link" href="audit-log.html">Audit log<svg class="icon sm"><use href="#i-arrow"/></svg></a>
+        </div>
+        <ul class="feed" id="feed" style="margin-top:8px"></ul>
+      </article>
+    </section>
+
+    <section class="grid g-1-1">
+      <article class="card">
+        <div class="card-head">
+          <div><h2>Device activity</h2><p>Devices that logged at least one record each day.</p></div>
+        </div>
+        <div class="chart-box"><svg class="svg-chart" id="actChart" role="img" aria-label="Active devices per day"></svg></div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <div><h2>Devices by division</h2><p>Fleet split and status per division.</p></div>
+          <a class="link" href="analytics.html">Analytics<svg class="icon sm"><use href="#i-arrow"/></svg></a>
+        </div>
+        <div class="table-scroll" style="margin-top:10px">
+          <table class="table">
+            <thead><tr><th>Division</th><th class="num">Devices</th><th style="width:34%">Status</th><th class="num">Avg battery</th><th class="num">Events</th></tr></thead>
+            <tbody id="teamRows"></tbody>
+          </table>
+        </div>
+        <div class="legend-row" id="teamLegend" style="padding-bottom:16px"></div>
+      </article>
+    </section>
+
+    <footer class="page-foot">
+      <span>VoltGuard Fleet Dashboard</span>
+    </footer>
+  </main>
+</div>
+
+<script src="../../site/assets/firebase-config.js"></script>
+<script src="../../site/assets/vg-firebase.js"></script>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+window.VG.ready.then(function () {
+  'use strict';
+  const V = window.VG, U = window.VGUI, G = window.VGC;
+  const { $, $$, esc, ic, toast, ago, agoMs, num, fmtShort, MONTHS } = U;
+  const NOW = V.NOW.getTime();
+  let range = 30, gran = 'day';
+
+  const devs = V.devices();
+  const recs = V.allRecords();
+  const alerts = V.alerts();
+  const S = k => devs.filter(d => V.statusOf(d).key === k);
+
+  $('#orgName').textContent = V.ORG.name;
+  $('#updatedText').textContent = 'Updated ' + U.fmtDT(V.NOW);
+
+  /* ---------- Stats ---------- */
+  function renderStats() {
+    const inService = devs.filter(d => d.state === 'active');
+    const active = inService.filter(d => d.hours != null && d.hours < 24);
+    const retired = devs.length - inService.length;
+    const T = [
+      { l: 'Total devices', v: devs.length, s: retired ? `${retired} retired or lost` : `${V.TEAMS.length} divisions`, href: 'devices.html', dot: 'var(--accent)' },
+      { l: 'Active (24 h)', v: active.length, s: `${Math.round(active.length / Math.max(1, inService.length) * 100)}% of in-service fleet`, href: 'devices.html?status=active', dot: 'var(--ok)', tip: 'Synced within the last 24 hours.' },
+      { l: 'Syncing normally', v: S('ok').length, s: `Within ${V.SETTINGS.syncThresholdH} h threshold`, href: 'devices.html?status=ok', dot: 'var(--ok)' },
+      { l: 'Overdue to sync', v: S('overdue').length, s: `No sync for ${V.SETTINGS.syncThresholdH} h+`, href: 'devices.html?status=overdue', dot: 'var(--warn)' },
+      { l: 'Low battery', v: S('lowbatt').length + devs.filter(d => d.battery != null && d.battery < V.SETTINGS.lowBattery && V.statusOf(d).key !== 'lowbatt' && d.state === 'active').length, s: `Below ${V.SETTINGS.lowBattery}%`, href: 'devices.html?batt=low', dot: 'var(--warn)' },
+      { l: 'Offline', v: S('offline').length, s: `No sync for ${V.SETTINGS.offlineDays} days+`, href: 'devices.html?status=offline', dot: 'var(--bad)' }
+    ];
+    $('#stats').innerHTML = T.map(t => `<a class="stat" href="${t.href}"${t.tip ? ` data-tip="${t.tip}"` : ''}><div class="stat-top"><i class="dot" style="background:${t.dot}"></i>${t.l}</div><strong>${t.v}</strong><small>${t.s}</small></a>`).join('');
+  }
+
+  /* ---------- Log events chart ---------- */
+  function buckets() {
+    if (gran === 'day') return G.periods('day', range);
+    if (gran === 'week') return G.periods('week', Math.ceil(range / 7));
+    return G.periods('month', range === 90 ? 4 : range === 30 ? 2 : 1);
+  }
+  function renderEvents() {
+    const from = NOW - range * 864e5;
+    const inP = recs.filter(r => r.ms > from);
+    const hi = inP.filter(r => r.adjusted >= V.HIGH_ADJ).length;
+    $('#mTotal').textContent = num(inP.length);
+    $('#mAvg').textContent = (inP.length / range).toFixed(1);
+    $('#mHigh').textContent = num(hi);
+    const ps = buckets();
+    const normal = G.countIn(recs, ps, r => r.adjusted < V.HIGH_ADJ), high = G.countIn(recs, ps, r => r.adjusted >= V.HIGH_ADJ);
+    $('#evLegend').innerHTML = G.legend([{ label: 'Normal readings', color: G.C.accent }, { label: 'Unusually high', color: G.C.bad }]);
+    G.bars($('#evChart'), { labels: ps.map(p => p.label), stacked: true, height: 236,
+      series: [{ label: 'Normal', color: G.C.accent, values: normal }, { label: 'Unusually high', color: G.C.bad, values: high }],
+      tip: i => `<strong>${gran === 'week' ? 'Week of ' : ''}${ps[i].label}</strong><span class="tt-row"><i style="background:${G.C.accent}"></i>Normal<b>${normal[i]}</b></span><span class="tt-row"><i style="background:${G.C.bad}"></i>Unusually high<b>${high[i]}</b></span>` });
+    const s = new Date(from + 864e5);
+    $('#periodText').textContent = `${fmtShort(s)} – ${fmtShort(V.NOW)} ${V.NOW.getFullYear()}`;
+  }
+
+  /* ---------- Fleet health ---------- */
+  function renderHealth() {
+    const H = [
+      { k: 'ok', label: 'Syncing normally', color: G.C.ok },
+      { k: 'lowbatt', label: 'Low battery', color: '#c0944f' },
+      { k: 'overdue', label: 'Sync overdue', color: G.C.warn },
+      { k: 'offline', label: 'Offline', color: G.C.bad },
+      { k: 'new', label: 'Awaiting first sync', color: G.C.info },
+      { k: 'inactive', label: 'Retired or lost', color: G.C.neutral }
+    ].map(h => Object.assign(h, { value: h.k === 'inactive' ? devs.filter(d => d.state !== 'active').length : S(h.k).length }));
+    G.donut($('#donutSvg'), H);
+    const tracked = devs.filter(d => d.state === 'active').length;
+    $('#healthPct').textContent = Math.round(S('ok').length / Math.max(1, tracked) * 100) + '%';
+    $('#healthLegend').innerHTML = H.filter(h => h.value || ['ok', 'overdue', 'offline'].includes(h.k)).map(h => `<a href="devices.html?status=${h.k === 'inactive' ? 'retired' : h.k}"><i style="background:${h.color}"></i>${h.label}<b>${h.value}</b></a>`).join('');
+    const fw = {}; devs.filter(d => d.firmware).forEach(d => { fw[d.firmware] = (fw[d.firmware] || 0) + 1; });
+    const keys = Object.keys(fw).sort().reverse(), tot = keys.reduce((a, k) => a + fw[k], 0);
+    const col = k => k === V.FIRMWARE_CURRENT ? G.C.ok : k === 'v2.4.0' ? G.C.accent : G.C.warn;
+    $('#fwBar').innerHTML = keys.map(k => `<span style="width:${fw[k] / tot * 100}%;background:${col(k)}" title="${k}: ${fw[k]}"></span>`).join('');
+    $('#fwLegend').innerHTML = keys.map(k => `<span><i style="background:${col(k)}"></i>${k}${k === V.FIRMWARE_CURRENT ? ' (current)' : ''} · ${fw[k]}</span>`).join('');
+    const bat = devs.filter(d => d.battery != null && d.state === 'active'), st = devs.filter(d => d.hours != null && d.state === 'active');
+    $('#healthMeta').innerHTML = `<div><span>Avg battery</span><strong>${Math.round(bat.reduce((a, d) => a + d.battery, 0) / bat.length)}%</strong></div><div><span>Avg storage used</span><strong>${Math.round(st.reduce((a, d) => a + d.storage, 0) / st.length)}%</strong></div><div><span>Median last sync</span><strong>${ago(st.map(d => d.hours).sort((a, b) => a - b)[Math.floor(st.length / 2)])}</strong></div>`;
+    $('#fwText').textContent = `${tot - (fw[V.FIRMWARE_CURRENT] || 0)} devices can update`;
+  }
+
+  /* ---------- Needs attention ---------- */
+  const TABS = [
+    { k: 'unusual', label: 'Unusual', items: () => alerts.filter(a => a.type === 'Unusual reading' && (a.status === 'open' || NOW - a.ms < 7 * 864e5)).slice(0, 6) },
+    { k: 'repeat', label: 'Repeated', items: () => alerts.filter(a => a.type === 'Repeated detection' && NOW - a.ms < range * 864e5).slice(0, 6) },
+    { k: 'sync', label: 'Not synced', items: () => devs.filter(d => ['overdue', 'offline', 'new'].includes(V.statusOf(d).key)).sort((a, b) => (b.hours || 0) - (a.hours || 0)) },
+    { k: 'batt', label: 'Low battery', items: () => devs.filter(d => d.battery != null && d.battery < V.SETTINGS.lowBattery && d.state === 'active').sort((a, b) => a.battery - b.battery) }
+  ];
+  let tab = 'unusual';
+  function renderAttn() {
+    $('#attnTabs').innerHTML = TABS.map(t => `<button type="button" role="tab" data-k="${t.k}" class="${t.k === tab ? 'active' : ''}">${t.label}<b>${t.items().length}</b></button>`).join('');
+    const t = TABS.find(x => x.k === tab), items = t.items();
+    const site = s => s ? esc(V.siteById(s).name.split(' · ')[0]) : 'No site tagged';
+    let html = '';
+    if (tab === 'unusual' || tab === 'repeat') html = items.map(a => `<a class="list-item" href="alerts.html?device=${a.device}"><span class="mini sev-${a.sev}">${ic(tab === 'repeat' ? 'sync' : 'activity', 'sm')}</span>
+        <div class="li-main"><p><b>${a.device}</b> · ${esc(a.title)}</p><small>${site(a.site)} · ${esc(a.team.replace(' Forest Division', ''))}</small></div>
+        <div class="li-side">${agoMs(a.ms)}<br>${a.status === 'open' ? '<span class="pill warn nodot">Pending review</span>' : `<span class="pill ${a.label === 'confirmed' ? 'bad' : 'neutral'} nodot">${a.label ? V.LABELS[a.label] : 'Reviewed'}</span>`}</div></a>`).join('');
+    else html = items.map(d => { const s = V.statusOf(d); return `<a class="list-item" href="device-detail.html?id=${d.id}"><span class="mini sev-${s.cls === 'bad' ? 'critical' : 'warning'}">${ic(tab === 'batt' ? 'battery' : s.key === 'offline' ? 'offline' : 'clock', 'sm')}</span>
+        <div class="li-main"><p><b>${d.id}</b> · ${esc(d.assignedTo)}</p><small>${esc(d.team.replace(' Forest Division', ' Division'))}</small></div>
+        <div class="li-side">${tab === 'batt' ? `<span class="batt low"><span class="bar"><span style="width:${d.battery}%"></span></span>${d.battery}%</span>` : `<span class="pill ${s.cls}">${s.label}</span><br>Last sync ${ago(d.hours)}`}</div></a>`; }).join('');
+    $('#attnList').innerHTML = html || `<div class="empty-state"><span class="e-ico">${ic('check')}</span><h3>Nothing here</h3><p>No items in this category for the selected period.</p></div>`;
+  }
+  $('#attnTabs').addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (b) { tab = b.dataset.k; renderAttn(); } });
+
+  /* ---------- Recent activity ---------- */
+  function renderFeed() {
+    const items = [];
+    devs.filter(d => d.hours != null && d.hours < 6).forEach(d => {
+      const n = V.recordsFor(d.id).filter(r => r.ms > NOW - (d.hours + 20) * 3600e3).length;
+      items.push({ ms: NOW - d.hours * 3600e3, ico: 'sync', html: n ? `<a href="device-detail.html?id=${d.id}">${d.id}</a> synced and uploaded ${n} record${n === 1 ? '' : 's'}` : `<a href="device-detail.html?id=${d.id}">${d.id}</a> synced, no new records` });
+    });
+    alerts.filter(a => a.type === 'Unusual reading' && NOW - a.ms < 4 * 864e5).forEach(a => items.push({ ms: a.ms, ico: 'activity', cls: 'sev-critical', html: `Unusually high reading on <a href="device-detail.html?id=${a.device}">${a.device}</a> · adjusted ${a.reading.adjusted}` }));
+    V.auditEntries().slice(0, 8).forEach(e => items.push({ ms: e.t > NOW + 864e5 ? NOW : e.t, ico: e.cat === 'User' ? 'users' : e.cat === 'Report' ? 'download' : e.cat === 'Review' ? 'check' : 'device', html: `${esc(e.user)} · ${esc(e.action.toLowerCase())} <a href="${/^VG-\d+/.test(e.resource) ? 'device-detail.html?id=' + e.resource.split(' ')[0] : 'audit-log.html'}">${esc(e.resource)}</a>` }));
+    $('#feed').innerHTML = items.sort((a, b) => b.ms - a.ms).slice(0, 7).map(i => `<li><span class="f-ico ${i.cls ? 'mini ' + i.cls : ''}">${ic(i.ico, 'sm')}</span><div><p>${i.html}</p><small>${i.ms > NOW ? 'Just now' : agoMs(i.ms)}</small></div></li>`).join('');
+  }
+
+  /* ---------- Device activity ---------- */
+  function renderActivity() {
+    const ps = G.periods('day', range);
+    const vals = ps.map(p => new Set(recs.filter(r => r.ms >= p.from && r.ms < p.to).map(r => r.deviceId)).size);
+    G.lines($('#actChart'), { labels: ps.map(p => p.label), height: 210, series: [{ label: 'Active devices', color: G.C.ok, values: vals, area: true }] });
+  }
+
+  /* ---------- Divisions ---------- */
+  function renderTeams() {
+    const from = NOW - range * 864e5;
+    const parts = [['ok', G.C.ok, 'Normal'], ['warn', G.C.warn, 'Needs attention'], ['bad', G.C.bad, 'Offline / lost'], ['neutral', G.C.neutral, 'Other']];
+    $('#teamRows').innerHTML = V.TEAMS.map(t => {
+      const list = devs.filter(d => d.team === t.name);
+      const c = { ok: 0, warn: 0, bad: 0, neutral: 0 }; list.forEach(d => c[V.statusOf(d).cls]++);
+      const bat = list.filter(d => d.battery != null), avg = bat.length ? Math.round(bat.reduce((a, d) => a + d.battery, 0) / bat.length) : null;
+      const ev = recs.filter(r => r.ms > from && list.some(d => d.id === r.deviceId)).length;
+      return `<tr class="click" data-href="devices.html?team=${t.key}"><td><strong style="color:var(--text);font-weight:500">${t.short}</strong> <span class="muted">Division</span></td><td class="num">${list.length}</td>
+        <td><div class="stack-bar" title="${parts.map(p => p[2] + ': ' + c[p[0]]).join(' · ')}">${parts.map(p => c[p[0]] ? `<span style="width:${c[p[0]] / list.length * 100}%;background:${p[1]}"></span>` : '').join('')}</div></td>
+        <td class="num">${avg == null ? '–' : avg + '%'}</td><td class="num">${num(ev)}</td></tr>`;
+    }).join('');
+    $('#teamLegend').innerHTML = G.legend(parts.map(p => ({ label: p[2], color: p[1] }))).replace('legend-row', 'legend-row in');
+  }
+  $('#teamRows').addEventListener('click', e => { const tr = e.target.closest('tr[data-href]'); if (tr) U.go(tr.dataset.href); });
+
+  /* ---------- Controls ---------- */
+  U.seg($('#granSeg'), v => { gran = v; renderEvents(); });
+  $('#rangeSelect').addEventListener('change', e => { range = +e.target.value; renderEvents(); renderAttn(); renderActivity(); renderTeams(); });
+  $('#exportBtn').addEventListener('click', () => {
+    const rows = [['metric', 'value'], ['organisation', V.ORG.name], ['period_days', range], ['generated', U.fmtDT(V.NOW)],
+      ['total_devices', devs.length], ['syncing_normally', S('ok').length], ['overdue_to_sync', S('overdue').length], ['low_battery', S('lowbatt').length], ['offline', S('offline').length],
+      ['logged_events', $('#mTotal').textContent.replace(/,/g, '')], ['unusually_high_readings', $('#mHigh').textContent.replace(/,/g, '')], ['note', 'Field intensity in raw units, not voltage.']];
+    U.downloadCSV(`voltguard-fleet-summary-${range}d.csv`, rows);
+    V.audit('Report exported', 'Fleet summary', `Last ${range} days (CSV)`);
+    toast('Fleet summary exported to CSV.');
+  });
+
+  renderStats(); renderEvents(); renderHealth(); renderAttn(); renderFeed(); renderActivity(); renderTeams();
+  G.watch(() => { renderEvents(); renderActivity(); });
+});
+</script>
+</body>
+</html>

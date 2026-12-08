@@ -1,0 +1,83 @@
+{
+  "source": "code-archive",
+  "artifact": "VOlTGUARD-FRONTEND.zip",
+  "capabilities": [
+    {
+      "capability": "application code and routes",
+      "source": "React/Vite VoltGuard frontend with public, account, and dashboard pages plus static HTML assets",
+      "outcome": "migrate to the existing TanStack Start project while preserving site content, images, styles, and client-side interactions",
+      "status": "in_progress",
+      "next_action": "Import the source pages and assets, adapt route handling, and update the homepage problem section"
+    },
+    {
+      "capability": "database schema",
+      "source": "Archive inspection found no database provider, schema, or migration files",
+      "outcome": "no existing application schema to migrate",
+      "status": "verified",
+      "next_action": "none"
+    },
+    {
+      "capability": "application records",
+      "source": "Archive inspection found no record export; portal examples are explicitly invented demo data",
+      "outcome": "preserve only clearly labeled demo fixtures; no existing records are available to import",
+      "status": "verified",
+      "next_action": "none"
+    },
+    {
+      "capability": "authentication identities",
+      "source": "Firebase Authentication integration is present in source code; no user export is attached and Firebase settings are placeholders",
+      "outcome": "replace with Lovable Cloud authentication; existing identities remain pending",
+      "status": "pending",
+      "next_action": "Request a sanitized Firebase user export after the preview, including original user IDs, email addresses, profiles, and creation timestamps"
+    },
+    {
+      "capability": "authorization",
+      "source": "Dashboard access checks Firebase custom claims for dashboard access or admin role",
+      "outcome": "preserve least-privilege dashboard gating; imported role assignments are not available",
+      "status": "pending",
+      "next_action": "Request the source role/claims export with user identities and verify the migrated access boundary"
+    },
+    {
+      "capability": "external providers and callbacks",
+      "source": "Google sign-in is present but provider credentials are absent; no webhook or external callback endpoints were found",
+      "outcome": "replace Firebase auth with Lovable Cloud; retain Google sign-in as a pending optional provider until credentials are configured",
+      "status": "pending",
+      "next_action": "Configure Google sign-in securely before live verification if it is required"
+    },
+    {
+      "capability": "enquiry and support services",
+      "source": "Enquiry submission is explicitly unconfigured; support/device portal uses invented in-memory demo data",
+      "outcome": "preserve honest unavailable/demo states; no live provider or records exist in the archive",
+      "status": "verified",
+      "next_action": "none"
+    },
+    {
+      "capability": "uploaded file bytes",
+      "source": "Archive includes local site images, illustrations, and SVG assets; referenced demo videos and product photos are absent",
+      "outcome": "migrate included assets; keep missing media slots clearly unavailable",
+      "status": "in_progress",
+      "next_action": "Copy only source assets needed by the migrated site and verify local asset URLs"
+    },
+    {
+      "capability": "secrets",
+      "source": "Only variable names and placeholder values are present; no .env or credentials were found",
+      "outcome": "do not import or request source Firebase credentials because Firebase auth is being replaced",
+      "status": "verified",
+      "next_action": "none"
+    },
+    {
+      "capability": "schedules and public endpoints",
+      "source": "Archive inspection found no cron jobs, public API endpoints, webhooks, or callbacks",
+      "outcome": "none found to preserve",
+      "status": "verified",
+      "next_action": "none"
+    },
+    {
+      "capability": "cutover and verification",
+      "source": "Source archive is a project export; no live-site URL or external production endpoint was supplied",
+      "outcome": "preview verification required; no production cutover performed",
+      "status": "pending",
+      "next_action": "Verify the preview routes, homepage copy, and safe auth paths; confirm any remaining user/provider handoff"
+    }
+  ]
+}

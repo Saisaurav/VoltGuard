@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Audit Log · VoltGuard Fleet Dashboard</title>
+<meta name="description" content="VoltGuard organisational fleet dashboard - Audit Log.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 24'%3E%3Cpath d='M10 1 19 4v7c0 6-4 10-9 12C5 21 1 17 1 11V4z' fill='%231f1d14' stroke='%23e0b25a' stroke-width='1.6'/%3E%3Cpath d='M11 5 6 13h4l-1 6 5-8h-4z' fill='%23e0b25a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/intro.css">
+<script src="js/intro.js"></script>
+</head>
+<body data-page="audit">
+<aside id="sidebar"></aside>
+<div class="main">
+  <header id="topbar"></header>
+  <main class="content" id="content">
+
+    <section class="page-head">
+      <div>
+        <h1>Audit Log</h1>
+        <p>Who did what, and when. Every view, change and export in the organisation.</p>
+      </div>
+      <div class="head-actions">
+        <button class="btn" id="exportBtn" type="button"><svg class="icon sm"><use href="#i-download"/></svg>Export CSV</button>
+      </div>
+    </section>
+
+    <div class="chips" id="chips" role="group" aria-label="Filter by category"></div>
+
+    <article class="card">
+      <div class="toolbar">
+        <div class="field-search"><svg class="icon sm"><use href="#i-search"/></svg><label for="q" class="sr-only">Search</label><input id="q" type="search" placeholder="Search action, resource or details"></div>
+        <label for="fUser" class="sr-only">User</label>
+        <select id="fUser" class="select"><option value="">All users</option></select>
+        <label for="fAction" class="sr-only">Action</label>
+        <select id="fAction" class="select"><option value="">All actions</option></select>
+        <div class="fld" style="flex-direction:row;align-items:center;gap:6px"><label for="fFrom" class="muted" style="font-weight:400">From</label><input type="date" id="fFrom" class="input"></div>
+        <div class="fld" style="flex-direction:row;align-items:center;gap:6px"><label for="fTo" class="muted" style="font-weight:400">To</label><input type="date" id="fTo" class="input"></div>
+        <button class="btn btn-ghost" id="clearBtn" type="button"><svg class="icon sm"><use href="#i-x"/></svg>Clear</button>
+        <span class="count" id="count"></span>
+      </div>
+      <div class="table-scroll">
+        <table class="table">
+          <thead><tr><th>Timestamp</th><th>User</th><th>Action</th><th>Resource</th><th>Details</th><th>Category</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="pager"><span id="pageInfo"></span><div class="pager-btns" id="pagerBtns"></div></div>
+    </article>
+
+    <div class="alert-note" style="margin-top:14px">
+      <svg class="icon sm"><use href="#i-info"/></svg>
+      <span>Entries are append-only. Every review, rename, export, role change and settings change by your team is recorded here.</span>
+    </div>
+    <footer class="page-foot">
+      <span>VoltGuard Fleet Dashboard</span>
+    </footer>
+  </main>
+</div>
+
+<script src="../../site/assets/firebase-config.js"></script>
+<script src="../../site/assets/vg-firebase.js"></script>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+window.VG.ready.then(function () {
+  'use strict';
+  const V = window.VG, U = window.VGUI;
+  const { $, $$, esc, ic, toast, agoMs } = U;
+  const PAGE = 20, NOW = V.NOW.getTime();
+  const CATS = { Device: ['device', 'var(--accent)'], Review: ['check', 'var(--ok)'], Report: ['download', 'var(--info)'], User: ['users', '#b493d6'], Settings: ['settings', 'var(--warn)'] };
+  const entries = V.auditEntries();
+  const st = { q: '', user: U.params.get('user') || '', action: '', cat: '', from: '', to: '', page: 1 };
+  [...new Set(entries.map(e => e.user))].sort().forEach(u => $('#fUser').insertAdjacentHTML('beforeend', `<option>${esc(u)}</option>`));
+  [...new Set(entries.map(e => e.action))].sort().forEach(a => $('#fAction').insertAdjacentHTML('beforeend', `<option>${esc(a)}</option>`));
+  $('#fUser').value = st.user;
+  const iso = ms => new Date(ms).toISOString().slice(0, 10);
+  $('#fFrom').max = $('#fTo').max = iso(NOW + 864e5);
+
+  const filtered = ignoreCat => entries.filter(e => (!st.q || [e.action, e.resource, e.desc, e.user].join(' ').toLowerCase().includes(st.q.toLowerCase())) && (!st.user || e.user === st.user) && (!st.action || e.action === st.action) && (ignoreCat || !st.cat || e.cat === st.cat)
+    && (!st.from || e.t >= new Date(st.from + 'T00:00:00').getTime()) && (!st.to || e.t <= new Date(st.to + 'T23:59:59').getTime()));
+  const resLink = r => /^VG-\d+/.test(r) ? `<a class="link" href="device-detail.html?id=${r.split(' ')[0]}">${esc(r)}</a>` : esc(r);
+
+  function render() {
+    const pool = filtered(true);
+    $('#chips').innerHTML = [['', 'All']].concat(Object.keys(CATS).map(c => [c, c])).map(c => `<button type="button" class="chip${st.cat === c[0] ? ' active' : ''}" data-c="${c[0]}">${c[0] ? `<i style="background:${CATS[c[0]][1]}"></i>` : ''}${c[1]} <b>${pool.filter(e => !c[0] || e.cat === c[0]).length}</b></button>`).join('');
+    const list = filtered();
+    const pages = Math.max(1, Math.ceil(list.length / PAGE)); if (st.page > pages) st.page = pages;
+    const start = (st.page - 1) * PAGE, slice = list.slice(start, start + PAGE);
+    $('#rows').innerHTML = slice.length ? slice.map(e => `<tr>
+      <td title="${U.fmtDT(new Date(e.t))}"><span style="color:var(--text-2)">${U.fmtDT(new Date(e.t))}</span><small class="muted" style="display:block;font-size:11.5px">${e.t >= NOW ? 'Just now' : agoMs(e.t)}</small></td>
+      <td>${e.user === 'System' ? '<span class="muted">System</span>' : esc(e.user)}</td>
+      <td style="color:var(--text)">${esc(e.action)}</td>
+      <td>${resLink(e.resource)}</td>
+      <td class="muted" style="white-space:normal;min-width:220px">${esc(e.desc)}</td>
+      <td><span class="pill nodot" style="background:rgba(239,233,216,.05);color:${CATS[e.cat][1]}">${ic(CATS[e.cat][0], 'sm')}${e.cat}</span></td></tr>`).join('')
+      : '<tr class="empty-row"><td colspan="6">No entries match these filters.</td></tr>';
+    $('#count').textContent = `${list.length} entr${list.length === 1 ? 'y' : 'ies'}`;
+    $('#pageInfo').textContent = list.length ? `Showing ${start + 1}–${start + slice.length} of ${list.length}` : 'No results';
+    let b = `<button type="button" data-p="${st.page - 1}" ${st.page === 1 ? 'disabled' : ''} aria-label="Previous page">‹</button>`;
+    for (let p = 1; p <= pages; p++) b += `<button type="button" data-p="${p}" class="${p === st.page ? 'active' : ''}">${p}</button>`;
+    b += `<button type="button" data-p="${st.page + 1}" ${st.page === pages ? 'disabled' : ''} aria-label="Next page">›</button>`;
+    $('#pagerBtns').innerHTML = b;
+  }
+  $('#chips').addEventListener('click', e => { const c = e.target.closest('[data-c]'); if (c) { st.cat = c.dataset.c; st.page = 1; render(); } });
+  $('#pagerBtns').addEventListener('click', e => { const x = e.target.closest('button[data-p]'); if (x && !x.disabled) { st.page = +x.dataset.p; render(); } });
+  $('#q').addEventListener('input', e => { st.q = e.target.value; st.page = 1; render(); });
+  [['#fUser', 'user'], ['#fAction', 'action'], ['#fFrom', 'from'], ['#fTo', 'to']].forEach(([s, k]) => $(s).addEventListener('change', e => { st[k] = e.target.value; st.page = 1; render(); }));
+  $('#clearBtn').addEventListener('click', () => { Object.assign(st, { q: '', user: '', action: '', cat: '', from: '', to: '', page: 1 }); ['#q', '#fUser', '#fAction', '#fFrom', '#fTo'].forEach(s => { $(s).value = ''; }); render(); });
+  $('#exportBtn').addEventListener('click', () => {
+    const list = filtered();
+    U.downloadCSV('voltguard-audit-log.csv', [['timestamp', 'user', 'action', 'resource', 'details', 'category']].concat(list.map(e => [new Date(e.t).toISOString(), e.user, e.action, e.resource, e.desc, e.cat])));
+    V.audit('Audit log exported', `${list.length} entries`, 'CSV');
+    toast(`Exported ${list.length} audit entries to CSV.`);
+  });
+  render();
+});
+</script>
+</body>
+</html>

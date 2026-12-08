@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.gpteng.co/npm/tailwindcss/browser/4.2.4/dist/index.global.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<title>About VoltGuard | Team and prototype journey</title>
+<script src="https://cdn.gpteng.co/npm/tailwindcss/browser/4.2.4/dist/index.global.js" integrity="sha384-v5YF9xS+gLRWdvrQ0u/WRbCkjSIH0NjHIPe8tBL1ZRrmI7PiSH6LLdzs0aAIMCuh" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="../assets/transition.css">
+<link rel="stylesheet" href="../assets/feature-pages.css">
+<script type="application/json" id="lovable-screen">{"screen_id":"about","screen_name":"About","version":3,"target_device":"desktop","fidelity":"detailed","width":1280,"height":832,"summary":"Every section now fills a full screen (832px, scroll-snapped) on the daytime sky gradient: the hero keeps its spanning sky-blue line art, the coral NCRB number becomes a giant centred hero, the journey photos hang large under one swaying wire, and the team portraits, recognition panels and closing CTA are scaled to fill each screen.","html":"","design_id":"voltguard-site","direction_id":"forest-gold","direction_name":"Forest gold","kit_version":1,"tab_ids":["product","applications","how","about","enquire"],"active_tab":"about","set":{"id":"c_2tpyqvvk:agent#00000000000442#tcb:HQGTTMLD","intent":"All four pages rebuilt as full-screen sections, with How it works' steps redone","position":2}}</script>
+</head>
+<body class="feature-page day-page about-page">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Inter:wght@400;500;600&display=swap');
+:root{--kit-bg:#12150b;--kit-surface:#181c10;--kit-text:#efe9d8;--kit-muted:#a9a48f;--kit-accent:#d6a65e;--kit-accent-text:#12150b;--kit-ok:#7fae45;--kit-danger:#e0674a;--kit-border:rgba(239,233,216,0.10);--kit-border-gold:rgba(214,166,94,0.30);--kit-radius:14px;--kit-radius-sm:8px;--kit-radius-pill:9999px;--kit-font-head:'Quicksand',sans-serif;--kit-font-body:'Inter',sans-serif}
+body{background:var(--kit-bg);color:var(--kit-text);font-family:var(--kit-font-body)}
+h1,h2,h3,.qs{font-family:var(--kit-font-head)}
+kit-part{display:contents}
+:root{--kit-dock-bottom:0px}
+</style>
+<div data-kit-shell class="feature-shell">
+<header class="feature-header">
+  <a class="feature-brand" href="../" aria-label="VoltGuard home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"></path><path d="M13 7l-3 6h4l-3 5"></path></svg>VoltGuard</a>
+  <nav class="feature-nav" id="feature-nav" aria-label="Main navigation">
+    <a href="../product/">Product</a><a href="../applications/">Applications</a><a href="../how-it-works/">How it works</a><a href="../about/" aria-current="page">About</a><a href="../enquire/">Enquire</a><a class="feature-login" href="../login/">Log in</a><a class="feature-nav-cta" href="../enquire/">Request a pilot</a>
+  </nav>
+  <button class="feature-menu-toggle" type="button" aria-expanded="false" aria-controls="feature-nav" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"></path></svg></button>
+</header>
+<main data-kit-content>
+<style>
+.sky{background:linear-gradient(180deg,#12150b 0%,#19313b 22%,#254657 45%,#315c70 70%,#3b6974 100%)}
+.sway{animation:sway 6s ease-in-out infinite;transform-origin:center top}
+.sway2{animation:sway 7.5s ease-in-out infinite reverse;transform-origin:center top}
+@keyframes sway{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+.pnl{background:rgba(14,32,42,.92)}
+.snap{scroll-snap-type:y mandatory}.snap>section{scroll-snap-align:start}
+</style>
+<div class="sky snap text-[var(--kit-text)] about-panels">
+<section class="relative h-screen min-h-[832px] overflow-hidden about-section about-hero feature-section">
+<span class="feature-sun" aria-hidden="true"></span>
+<div class="cloud absolute left-[30%] top-[140px] w-64 h-10 rounded-full bg-[#cfe2ea]/5"></div>
+<div class="cloud absolute left-[60%] top-[260px] w-80 h-12 rounded-full bg-[#cfe2ea]/5"></div>
+<svg class="absolute inset-0 w-full h-full" viewBox="0 0 1280 832" preserveAspectRatio="none" fill="none" stroke="#8fb6c9" stroke-width="1.5">
+<path d="M24 760H1256"></path>
+<g stroke="#cfe2ea" opacity=".8"><path d="M50 760V620h120v140M50 620l22-34h76l22 34M80 760v-70h32v70M128 670h28M72 645h76"></path><path d="M190 760V560M176 578h28M190 560l-14 18M190 560l14 18"></path></g>
+<path d="M520 760V250M498 268h44M506 284h28"></path><path d="M860 760V290M838 308h44M846 324h28"></path><path d="M1180 760V340M1158 358h44M1166 374h28"></path>
+<g class="sway" stroke="rgba(143,182,201,.42)"><path d="M204 578Q360 660 498 268"></path><path d="M542 268Q700 370 838 308"></path><path d="M882 308Q1030 410 1158 358"></path></g>
+<g class="sway2" stroke="rgba(143,182,201,.42)"><path d="M176 578Q340 690 506 284"></path><path d="M534 284Q690 390 846 324"></path><path d="M874 324Q1020 430 1166 374"></path></g>
+</svg>
+<div class="relative pl-[240px] pr-12 pt-[290px] max-w-[1080px] about-hero-copy">
+<p class="text-xs tracking-[0.25em] text-[var(--kit-accent)] font-semibold uppercase">About</p>
+<h1 class="mt-5 text-[68px] leading-[1.04] font-bold" style="text-wrap:balance">Three students. Five builds. One invisible problem.</h1>
+<p class="mt-6 text-[19px] text-[#b7cdd7]">Team VoltGuard, The Newtown School, Kolkata.</p>
+</div>
+</section>
+<section class="h-screen min-h-[832px] px-12 flex flex-col items-center justify-center text-center about-section about-stat feature-section">
+<p class="about-stat-eyebrow text-xs tracking-[0.25em] text-[var(--kit-accent)] font-semibold uppercase">Why VoltGuard</p>
+<span class="qs font-bold text-[220px] leading-none tracking-tight text-[var(--kit-danger)] about-stat-number">~12,500</span>
+<p class="mt-8 text-[28px] qs font-semibold">electrocution deaths a year in India <span class="text-[var(--kit-muted)]">(NCRB)</span></p>
+<p class="about-stat-context">VoltGuard is being developed as a non-contact warning cue around possible live conductors. It is an awareness aid—not proof that a line is safe or a replacement for approved isolation and testing.</p>
+</section>
+<section class="relative h-screen min-h-[832px] px-12 flex flex-col justify-center about-section about-journey feature-section">
+<svg class="absolute left-0 top-[130px] w-full" height="150" viewBox="0 0 1280 150" preserveAspectRatio="none" fill="none" stroke="#8fb6c9" stroke-width="1.5">
+<g class="sway" stroke="rgba(143,182,201,.5)"><path d="M0 40Q90 80 176 30T480 30T784 30T1104 30T1280 40"></path></g>
+<path d="M176 30V150M480 30V150M784 30V150M1104 30V150" opacity=".8"></path><path d="M164 40h24M468 40h24M772 40h24M1092 40h24"></path>
+</svg>
+<p class="relative text-xs tracking-[0.25em] text-[var(--kit-accent)] font-semibold uppercase mb-[150px] mt-[40px]">Prototype journey</p>
+<div class="relative grid grid-cols-4 gap-8 about-journey-grid">
+<div><div class="journey-art"><img src="../images/prototypes/v1.png" alt="VoltGuard v1.0 first build: a bare sensor module wrapped in tape with a coiled wire antenna" loading="lazy" decoding="async"></div><p class="qs font-bold mt-5 text-2xl">v1.0 <span class="text-[var(--kit-muted)] font-semibold text-lg">First build</span></p></div>
+<div><div class="journey-art"><img src="../images/prototypes/v2.jpg" alt="VoltGuard v2.0: breadboard prototype with Arduino, OLED display and telescopic antenna" loading="lazy" decoding="async"></div><p class="qs font-bold mt-5 text-2xl">v2.0</p></div>
+<div><div class="journey-art"><img src="../images/prototypes/v3.png" alt="VoltGuard v3.0: soldered perfboard prototype with ESP32 and OLED display" loading="lazy" decoding="async"></div><p class="qs font-bold mt-5 text-2xl">v3.0</p></div>
+<div><div class="journey-art"><img src="../images/prototypes/v4.jpg" alt="VoltGuard v4.0 enclosed build: electronics, LiPo battery and regulator inside a white project box" loading="lazy" decoding="async"></div><p class="qs font-bold mt-5 text-2xl">v4.0 <span class="text-[var(--kit-muted)] font-semibold text-lg">Enclosed build</span></p></div>
+<div><div class="journey-art journey-art-current"><img src="../images/product/current-product.jpg" alt="Current VoltGuard product: black 3D-printed handheld with OLED display, two red buttons, LED indicators and an antenna" loading="lazy" decoding="async"></div><p class="qs font-bold mt-5 text-2xl text-[var(--kit-accent)]">v5.0 <span class="text-lg font-semibold">Current product</span></p></div>
+</div>
+</section>
+<section id="founders" class="about-section about-team about-founders feature-section">
+<style>
+.about-page .about-founders{min-height:100vh;padding:clamp(96px,12vh,128px) clamp(20px,5vw,48px) clamp(56px,8vh,96px);justify-content:center}
+.fd-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:clamp(28px,5vh,56px)}
+.fd-head h2{margin:10px 0 0;font-size:clamp(30px,4vw,52px);line-height:1.05;max-width:20ch}
+.fd-head p.fd-lede{margin:0;max-width:34ch;color:var(--kit-muted);font-size:clamp(14px,1.3vw,16px);line-height:1.6}
+.fd-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,32px);align-items:start}
+.fd-card{--acc:#d6a65e;position:relative;display:flex;flex-direction:column;min-width:0;padding:clamp(14px,1.6vw,20px) clamp(14px,1.6vw,20px) clamp(18px,2vw,24px);border:1px solid rgba(239,233,216,.12);border-radius:18px;background:rgba(14,32,42,.8);box-shadow:0 24px 50px rgba(0,0,0,.25);transition:transform .5s cubic-bezier(.2,.7,.25,1),border-color .3s}
+.fd-card:nth-child(2){--acc:#8cc3cf;margin-top:clamp(0px,6vh,56px)}
+.fd-card:nth-child(3){--acc:#a9cf6f;margin-top:clamp(0px,2.5vh,22px)}
+.fd-card:hover{transform:translateY(-6px);border-color:color-mix(in srgb,var(--acc) 55%,transparent)}
+.fd-photo{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:4/3;max-height:34vh;width:100%;background:#12150b}
+.fd-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 22%;filter:saturate(.85);transition:transform .7s cubic-bezier(.2,.7,.25,1),filter .4s}
+.fd-card:hover .fd-photo img{transform:scale(1.04);filter:saturate(1)}
+.fd-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(10,20,26,.75))}
+.fd-num{position:absolute;left:14px;bottom:6px;z-index:1;font:700 clamp(38px,4vw,56px)/1 Quicksand,sans-serif;color:transparent;-webkit-text-stroke:1.2px var(--acc);opacity:.95}
+.fd-class{position:absolute;top:12px;right:12px;z-index:1;padding:5px 10px;border-radius:999px;background:var(--acc);color:#12150b;font:700 11px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;transform:rotate(3deg)}
+.fd-card:nth-child(2) .fd-class{transform:rotate(-3deg)}
+.fd-card h3{margin:18px 0 4px;font-size:clamp(20px,1.9vw,26px);line-height:1.15}
+.fd-focus{margin:0;color:var(--acc);font:600 12px/1.4 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.fd-quote{margin:14px 0 0;padding-left:14px;border-left:2px solid var(--acc);font:400 clamp(15px,1.25vw,17px)/1.55 Inter,sans-serif;color:var(--kit-text)}
+.fd-tags{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 0;padding:0;list-style:none}
+.fd-tags li{padding:5px 10px;border:1px solid rgba(239,233,216,.14);border-radius:999px;background:rgba(239,233,216,.04);color:#cfd3cb;font-size:12px;line-height:1.3}
+.fd-links{display:flex;gap:8px;margin-top:auto;padding-top:18px}
+.fd-links a{display:inline-grid;place-items:center;width:36px;height:36px;border:1px solid rgba(239,233,216,.16);border-radius:10px;color:var(--kit-text);transition:background .25s,border-color .25s,color .25s,transform .25s}
+.fd-links a:hover,.fd-links a:focus-visible{background:var(--acc);border-color:var(--acc);color:#12150b;transform:translateY(-2px)}
+.fd-links a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.fd-links svg{width:17px;height:17px}
+@media(max-width:900px){
+  .fd-grid{grid-template-columns:1fr;max-width:560px;margin:0 auto}
+  .fd-card:nth-child(n){margin-top:0}
+  .fd-photo{aspect-ratio:16/10}
+}
+@media(prefers-reduced-motion:reduce){.fd-card,.fd-photo img,.fd-links a{transition:none}.fd-card:hover{transform:none}}
+</style>
+<div class="fd-head">
+  <div>
+    <p class="text-xs tracking-[0.25em] text-[var(--kit-accent)] font-semibold uppercase">Founders</p>
+    <h2 class="font-bold">The three of us.</h2>
+  </div>
+  <p class="fd-lede">Two of us are in Class 11, one&rsquo;s in Class 10. VoltGuard is what we work on after school.</p>
+</div>
+<div class="fd-grid">
+  <article class="fd-card">
+    <div class="fd-photo"><img src="../images/team/vayun.jpg" alt="Portrait of Vayun Gupta, holding the VoltGuard prototype" width="640" height="640" loading="lazy" decoding="async"><span class="fd-num" aria-hidden="true">01</span><span class="fd-class">Class 11</span></div>
+    <h3>Vayun Gupta</h3>
+    <p class="fd-focus">Builds the hardware</p>
+    <p class="fd-quote">Wires it, codes it, breaks it, fixes it. Also made a pneumonia detector that won Microsoft&rsquo;s AI/ML hackathon.</p>
+    <ul class="fd-tags" aria-label="Highlights">
+      <li>Hackathon winner</li>
+      <li>Ships prototypes fast</li>
+    </ul>
+    <div class="fd-links">
+      <!-- Replace href="#" with real links. Delete any icon you don't need. -->
+      <a href="#" aria-label="Vayun Gupta on LinkedIn" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4V21H3zM9.5 9.75h3.8v1.6h.06c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.77 2.65 4.77 6.1V21h-4v-4.9c0-1.17-.02-2.68-1.63-2.68-1.64 0-1.89 1.28-1.89 2.6V21h-4z"/></svg></a>
+      <a href="#" aria-label="Vayun Gupta on GitHub" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg></a>
+      <a href="#" aria-label="Email Vayun Gupta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6 8.5-6"/></svg></a>
+    </div>
+  </article>
+  <article class="fd-card">
+    <div class="fd-photo"><img src="../images/team/chandrashis.jpg" alt="Portrait of Chandrashis Majumder, holding the VoltGuard prototype" width="640" height="640" loading="lazy" decoding="async"><span class="fd-num" aria-hidden="true">02</span><span class="fd-class">Class 11</span></div>
+    <h3>Chandrashis Majumder</h3>
+    <p class="fd-focus">The numbers person</p>
+    <p class="fd-quote">Into maths, data and how markets work. Wants to make money stuff less confusing for normal people.</p>
+    <ul class="fd-tags" aria-label="Highlights">
+      <li>FIDE-rated in chess</li>
+      <li>Plays piano</li>
+    </ul>
+    <div class="fd-links">
+      <!-- Replace href="#" with real links. Delete any icon you don't need. -->
+      <a href="#" aria-label="Chandrashis Majumder on LinkedIn" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4V21H3zM9.5 9.75h3.8v1.6h.06c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.77 2.65 4.77 6.1V21h-4v-4.9c0-1.17-.02-2.68-1.63-2.68-1.64 0-1.89 1.28-1.89 2.6V21h-4z"/></svg></a>
+      <a href="#" aria-label="Chandrashis Majumder on GitHub" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg></a>
+      <a href="#" aria-label="Email Chandrashis Majumder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6 8.5-6"/></svg></a>
+    </div>
+  </article>
+  <article class="fd-card">
+    <div class="fd-photo"><img src="../images/team/saisaurav.jpg" alt="Portrait of Saisaurav Samanta, holding the VoltGuard prototype" width="640" height="640" loading="lazy" decoding="async"><span class="fd-num" aria-hidden="true">03</span><span class="fd-class">Class 10</span></div>
+    <h3>Saisaurav Samanta</h3>
+    <p class="fd-focus">Software &amp; robots</p>
+    <p class="fd-quote">Writes the code. Has worked with ROS 2 and LiDAR, and built a museum robot that gives tours in multiple languages.</p>
+    <ul class="fd-tags" aria-label="Highlights">
+      <li>Heritage Sentinel robot</li>
+      <li>Piano &amp; swimming</li>
+    </ul>
+    <div class="fd-links">
+      <!-- Replace href="#" with real links. Delete any icon you don't need. -->
+      <a href="#" aria-label="Saisaurav Samanta on LinkedIn" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4V21H3zM9.5 9.75h3.8v1.6h.06c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.77 2.65 4.77 6.1V21h-4v-4.9c0-1.17-.02-2.68-1.63-2.68-1.64 0-1.89 1.28-1.89 2.6V21h-4z"/></svg></a>
+      <a href="#" aria-label="Saisaurav Samanta on GitHub" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg></a>
+      <a href="#" aria-label="Email Saisaurav Samanta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6 8.5-6"/></svg></a>
+    </div>
+  </article>
+</div>
+</section>
+<section class="h-screen min-h-[832px] px-12 flex flex-col justify-center about-section about-awards feature-section">
+<p class="text-xs tracking-[0.25em] text-[var(--kit-accent)] font-semibold uppercase mb-10">Recognition</p>
+<div class="certificate-grid">
+<figure class="certificate-card"><img src="../images/certificates/iit-kharagpur.png" alt="Kshitij 2025 Certificate of Merit for VoltGuard at IIT Kharagpur" loading="lazy" decoding="async"><figcaption class="feature-video-caption">2nd place · Kshitij 2025 · IIT Kharagpur</figcaption></figure>
+<figure class="certificate-card"><img src="../images/certificates/jadavpur-university.png" alt="Decisia 2026 certificate of achievement for VoltGuard at Jadavpur University" loading="lazy" decoding="async"><figcaption class="feature-video-caption">1st place · Decisia 2026 · Jadavpur University</figcaption></figure>
+</div>
+<p class="mt-8 text-sm text-[var(--kit-muted)]">Competition results and prototype tests, not certifications.</p>
+</section>
+<section class="h-screen min-h-[832px] px-12 flex flex-col items-center justify-center text-center about-section about-cta feature-section">
+<h2 class="font-bold text-[64px] leading-[1.05] max-w-[820px]" style="text-wrap:balance">Pilot VoltGuard with your team.</h2>
+<div class="mt-12"><a href="../enquire/?type=pilot" class="inline-flex items-center justify-center gap-2 bg-[var(--kit-accent)] text-[var(--kit-accent-text)] font-semibold px-7 py-3.5 rounded-full" data-kit="button-primary"><!--kit-slot-->Request a pilot<!--/kit-slot--></a></div>
+</section>
+</div></main><!--/kit-content-->
+</div>
+<script src="../assets/feature-pages.js" defer></script>
+</body>
+</html>

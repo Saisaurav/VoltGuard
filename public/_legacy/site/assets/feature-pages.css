@@ -1,0 +1,361 @@
+html{scroll-behavior:smooth;scroll-padding-top:76px;scroll-snap-type:y mandatory}
+body.feature-page{position:relative;width:100%!important;min-height:100vh;margin:0!important;overflow-x:hidden;background:#12150b;color:#efe9d8;font:16px/1.5 Inter,"Segoe UI",sans-serif}
+body.feature-page *{box-sizing:border-box}
+body.feature-page h1,body.feature-page h2,body.feature-page h3{font-family:Quicksand,Inter,sans-serif}
+.feature-shell{position:relative;z-index:1;width:100%;min-height:100vh}
+.feature-page [data-kit-content]{display:block;position:relative;z-index:1;min-width:0;min-height:100vh;padding-top:76px}
+.feature-header{position:fixed;inset:0 0 auto;z-index:100;min-height:76px;padding:12px clamp(20px,4vw,56px);display:flex;align-items:center;justify-content:space-between;gap:24px;background:rgba(18,21,11,.9);border-bottom:1px solid rgba(214,166,94,.2);backdrop-filter:blur(12px)}
+.feature-brand{display:flex;align-items:center;gap:10px;flex-shrink:0;color:#d6a65e;text-decoration:none;font:700 19px/1 Quicksand,Inter,sans-serif}
+.feature-nav{display:flex;align-items:center;justify-content:flex-end;gap:clamp(12px,2vw,28px);font:500 13px/1.3 Inter,sans-serif}
+.feature-nav a{color:#c3bea9;text-decoration:none;white-space:nowrap;transition:color .18s ease,border-color .18s ease}
+.feature-nav a:hover,.feature-nav a[aria-current=page]{color:#efe9d8}
+.feature-nav a[aria-current=page]{border-bottom:1px solid #d6a65e;padding-bottom:5px}
+.feature-nav .feature-login{margin-left:clamp(4px,1vw,16px)}
+.feature-nav a.feature-nav-cta{padding:10px 16px;border:1px solid #d6a65e;border-radius:999px;background:#d6a65e;color:#12150b;font-weight:700}
+.feature-nav a.feature-nav-cta:hover{background:#e2b974;border-color:#e2b974}
+.feature-menu-toggle{display:none;width:42px;height:42px;place-items:center;border:1px solid rgba(214,166,94,.45);border-radius:8px;background:transparent;color:#d6a65e}
+.feature-menu-toggle svg{width:20px;height:20px}
+.feature-section{position:relative;width:100%;height:auto!important;min-height:calc(100svh - 76px);padding:clamp(104px,12vh,140px) clamp(24px,7vw,96px) clamp(64px,9vh,100px);scroll-snap-align:start;overflow:hidden}
+.feature-page .product-panels,.feature-page .applications-panels,.feature-page .how-panels,.feature-page .about-panels{scroll-snap-type:none!important}
+.feature-page main{min-width:0}
+.feature-page img,.feature-page video,.feature-page svg{max-width:100%}
+.feature-page img{height:auto}
+.feature-page .feature-video-frame{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border:1px solid rgba(143,182,201,.38);border-radius:14px;background:#101b1e;box-shadow:0 18px 50px rgba(0,0,0,.26)}
+.feature-page .feature-video-frame video{display:block;width:100%;height:100%;object-fit:contain;background:#101b1e}
+.feature-video-caption{margin-top:12px;color:#c3c9c4;font-size:13px}
+.feature-sun{position:absolute;z-index:1;top:clamp(92px,13vh,130px);right:clamp(24px,11vw,140px);width:84px;height:84px;border-radius:50%;background:#f1d08b;opacity:.82;box-shadow:0 0 38px rgba(241,208,139,.14);pointer-events:none}
+body.night-page::before,body.night-page::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-repeat:no-repeat}
+body.night-page::before{background-image:
+  radial-gradient(1.5px 1.5px at 8% 17%,rgba(239,233,216,.8) 50%,transparent 100%),
+  radial-gradient(1px 1px at 18% 68%,rgba(214,166,94,.85) 50%,transparent 100%),
+  radial-gradient(1.5px 1.5px at 29% 33%,rgba(239,233,216,.7) 50%,transparent 100%),
+  radial-gradient(1px 1px at 43% 12%,rgba(239,233,216,.8) 50%,transparent 100%),
+  radial-gradient(1.5px 1.5px at 57% 76%,rgba(214,166,94,.7) 50%,transparent 100%),
+  radial-gradient(1px 1px at 68% 28%,rgba(239,233,216,.8) 50%,transparent 100%),
+  radial-gradient(1.5px 1.5px at 78% 57%,rgba(239,233,216,.72) 50%,transparent 100%),
+  radial-gradient(1px 1px at 91% 19%,rgba(214,166,94,.8) 50%,transparent 100%),
+  radial-gradient(1px 1px at 95% 82%,rgba(239,233,216,.7) 50%,transparent 100%);
+  opacity:.08;animation:feature-twinkle 7s ease-in-out infinite alternate}
+body.night-page::after{background-image:
+  radial-gradient(1px 1px at 13% 48%,rgba(239,233,216,.8) 50%,transparent 100%),
+  radial-gradient(1.5px 1.5px at 36% 86%,rgba(214,166,94,.78) 50%,transparent 100%),
+  radial-gradient(1px 1px at 51% 42%,rgba(239,233,216,.75) 50%,transparent 100%),
+  radial-gradient(1.5px 1.5px at 73% 10%,rgba(239,233,216,.75) 50%,transparent 100%),
+  radial-gradient(1px 1px at 86% 69%,rgba(214,166,94,.82) 50%,transparent 100%);
+  opacity:.055;animation:feature-twinkle 9s 2s ease-in-out infinite alternate}
+.night-page .feature-section::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background-image:
+  radial-gradient(1.5px 1.5px at 12% 18%,rgba(239,233,216,.7) 50%,transparent 100%),
+  radial-gradient(1px 1px at 34% 72%,rgba(214,166,94,.72) 50%,transparent 100%),
+  radial-gradient(1px 1px at 61% 29%,rgba(239,233,216,.68) 50%,transparent 100%),
+  radial-gradient(1.5px 1.5px at 84% 61%,rgba(239,233,216,.7) 50%,transparent 100%);
+  opacity:.08;animation:feature-twinkle 8s 1s ease-in-out infinite alternate}
+@keyframes feature-twinkle{from{opacity:.035}to{opacity:.12}}
+@keyframes feature-cloud-drift{from{transform:translateX(-7vw)}to{transform:translateX(7vw)}}
+
+/* Product */
+.product-page .product-panels{height:auto!important;min-height:0;max-height:none;overflow:visible!important;scroll-snap-type:y proximity}
+.product-page .product-section{display:flex;flex-direction:column;justify-content:center}
+.product-page .product-hero{min-height:calc(100svh - 76px);padding-top:clamp(112px,17vh,170px);padding-bottom:72px}
+.product-hero-art-wrap{position:absolute;inset:0 0 0 38%;display:grid;place-items:center;pointer-events:none}
+.product-page .product-hero-art{position:absolute;right:4%;top:10%;width:min(48vw,600px);height:80%;object-fit:contain;opacity:.56;filter:drop-shadow(0 20px 50px rgba(0,0,0,.35))}
+.product-page .product-hero-copy{position:relative;z-index:2;width:min(100%,660px);max-width:660px;height:auto;padding:0;margin:0}
+.product-page .product-hero h1{max-width:12ch;font-size:clamp(38px,5.2vw,68px);line-height:1.04}
+.product-page .product-hero-copy>p:not(.mt-6){max-width:48ch}
+.product-page .product-hero-copy>p{font-size:clamp(16px,1.5vw,19px);line-height:1.65}
+.product-page .product-overview{display:block;padding:clamp(110px,13vh,150px) clamp(24px,7vw,96px) 80px}
+.product-page .product-overview>svg{z-index:0;opacity:.68}
+.product-page .product-overview-copy{position:relative;z-index:2;width:min(440px,100%);margin:clamp(130px,18vh,180px) clamp(0px,5vw,70px) 0 auto;padding:0}
+.product-page .product-overview-copy h2{font-size:clamp(30px,3vw,42px);line-height:1.12}
+.product-page .product-overview-copy>div{flex-wrap:wrap}
+.product-page .kit-section{display:flex;align-items:center;padding-top:100px}
+.product-page .kit-section-copy{position:relative;z-index:2;width:min(620px,100%);height:auto;padding:0}
+.product-page .kit-section h3{font-size:clamp(38px,4.2vw,56px)}
+.product-page .kit-bg-art{position:absolute;inset:0 0 0 35%;width:65%;height:100%;object-fit:contain;object-position:center right;opacity:.38;pointer-events:none}
+.product-page .product-demo{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);align-items:center;gap:clamp(28px,5vw,72px);background:#181c10}
+.product-demo h2{font-size:clamp(32px,4vw,48px)}
+.product-page .product-specs{display:block;padding-top:clamp(110px,16vh,160px)}
+.product-specs h2,.product-cta h2{font-size:clamp(34px,4vw,52px)}
+.product-page .product-spec-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1px solid rgba(239,233,216,.1)}
+.product-page .product-spec-grid>div{min-width:0;padding:clamp(20px,4vw,56px) clamp(14px,2.4vw,32px)}
+.product-page .product-spec-grid>div+div{border-left:1px solid rgba(239,233,216,.1)}
+.product-page .product-spec-grid .qs{font-size:clamp(18px,2.3vw,30px);overflow-wrap:anywhere}
+.product-page .product-cta{align-items:center;text-align:center}
+
+/* Applications */
+.applications-page .applications-panels{height:auto!important;overflow:visible!important}
+.applications-page .application-section{display:flex;flex-direction:column;justify-content:center}
+.applications-page .application-hero{justify-content:space-between;padding-top:clamp(130px,18vh,190px);padding-bottom:clamp(110px,16vh,150px)}
+.applications-page .applications-hero-copy{position:relative;z-index:2;width:min(100%,760px);max-width:760px;margin-left:clamp(0px,24vw,420px);padding:0}
+.applications-page .applications-hero-copy h1{font-size:clamp(38px,5vw,64px);line-height:1.05}
+.applications-page .applications-hero-art{transform:scale(1.2);transform-origin:center}
+.applications-page .application-role-nav{position:absolute;z-index:3;left:clamp(24px,4vw,56px);right:clamp(24px,4vw,56px);bottom:clamp(28px,5vh,52px);display:flex;flex-wrap:wrap;gap:10px clamp(14px,2.3vw,32px);padding:0;font-size:clamp(15px,1.8vw,23px)}
+.application-role-nav a{color:#c3bea9;text-decoration:none}
+.application-role-nav a:hover,.application-role-nav a:focus-visible{color:#d6a65e}
+.applications-page .application-role{padding-top:clamp(100px,14vh,150px)}
+.application-art{position:absolute;inset:0;z-index:0;overflow:hidden}
+.application-art .application-stock-poster{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;opacity:1;transition:opacity .6s ease}
+.application-art.is-playing .application-stock-poster{opacity:0}
+.application-art video{position:relative;z-index:1;display:block;width:100%;height:100%;object-fit:cover;opacity:.68;filter:brightness(1.12) saturate(.82)}
+.applications-page .application-stock-credit{position:absolute;right:clamp(20px,4vw,48px);bottom:clamp(16px,3vh,28px);z-index:2;padding:6px 10px;border:1px solid rgba(239,233,216,.2);border-radius:999px;background:rgba(18,21,11,.76);color:#c3bea9;font-size:11px;line-height:1.2;text-decoration:none}
+.applications-page .application-stock-credit:hover,.applications-page .application-stock-credit:focus-visible{color:#efe9d8;border-color:rgba(214,166,94,.65)}
+.applications-page .role-overlay{position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(18,21,11,.94),rgba(18,21,11,.72) 48%,rgba(18,21,11,.18))}
+.applications-page .application-copy{position:relative;z-index:2;width:min(100%,720px);max-width:720px;height:auto;padding:0}
+.applications-page .application-copy h2{font-size:clamp(34px,4vw,52px);line-height:1.1}
+.applications-page .application-copy>p{max-width:62ch}
+.applications-page .application-facts{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,26px)}
+.applications-page .application-limits{justify-content:center}
+.applications-page .limits-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,44px)}
+.applications-page .limits-grid p{font-size:clamp(18px,2.1vw,27px);line-height:1.25}
+.applications-page .applications-cta{justify-content:center}
+
+/* How it works */
+.how-page .how-panels{overflow:visible!important}
+.how-page .drift{animation:feature-cloud-drift 56s linear infinite}
+.how-page .drift+.drift{animation-duration:72s;animation-delay:-36s}
+.how-page .how-section{display:flex;flex-direction:column;justify-content:center}
+.how-page .how-hero{min-height:calc(100svh - 76px);padding-top:0;padding-bottom:0}
+.how-page .how-hero-copy{position:relative;z-index:2;width:min(100%,820px);max-width:820px;padding:clamp(250px,42vh,430px) clamp(24px,8vw,104px) 64px;margin:0}
+.how-page .how-hero-copy h1{font-size:clamp(38px,5vw,64px);line-height:1.08}
+.how-page .how-steps{justify-content:flex-start;padding-top:clamp(90px,12vh,130px)}
+.how-page .how-steps h2{font-size:clamp(32px,4vw,50px)}
+.how-page .how-signal{display:block;width:100%;height:auto;max-height:260px;object-fit:contain}
+.how-page .how-step-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(18px,3vw,42px)}
+.how-page .how-step-grid h3{font-size:clamp(24px,2.5vw,32px)}
+.how-page .how-step-grid p:last-child{font-size:clamp(14px,1.3vw,16px);line-height:1.55}
+.how-page .how-demo{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);align-items:center;gap:clamp(20px,4vw,44px)}
+.how-page .how-video-wrap{min-width:0}
+.how-page .how-video-wrap{width:min(100%,980px);transform:rotate(-.5deg)}
+.how-page .how-video-wrap .feature-video-frame{aspect-ratio:16/9}
+.how-page .how-limitations{justify-content:center}
+.how-page .how-limitations-card{width:100%;padding:clamp(24px,5vw,64px);border-radius:14px;background:rgba(14,32,42,.92);border-top:2px solid #e0674a}
+.how-page .how-limitations-card h2{font-size:clamp(32px,4vw,48px)}
+.how-page .how-limit-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2.6vw,34px)}
+.how-page .how-limit-grid p{font-size:clamp(18px,2vw,25px);line-height:1.25}
+.how-page .how-cta{align-items:center;text-align:center}
+.how-page .how-cta h2{font-size:clamp(38px,5vw,64px)}
+
+/* About */
+.about-page .about-panels{height:auto!important;overflow:visible!important}
+.about-page .about-section{display:flex;flex-direction:column;justify-content:center}
+.about-page .about-hero{min-height:calc(100svh - 76px);padding-top:clamp(140px,20vh,210px);padding-bottom:90px}
+.about-page .about-hero-copy{position:relative;z-index:2;max-width:1080px;padding:0 clamp(24px,8vw,100px);margin:0 auto}
+.about-page .about-hero-copy h1{font-size:clamp(40px,6vw,76px);line-height:1.04}
+.about-page .about-stat{align-items:center;text-align:center}
+.about-page .about-stat-number{font-size:clamp(68px,17vw,220px);line-height:.95}
+.about-page .about-stat-eyebrow{margin-bottom:clamp(12px,2vh,20px)}
+.about-page .about-stat-context{width:min(100%,760px);margin-top:clamp(24px,4vh,40px);color:#c3c9c4;font-size:clamp(14px,1.35vw,17px);line-height:1.65}
+.about-page .cloud{animation:feature-cloud-drift 60s linear infinite}
+.about-page .cloud+.cloud{animation-duration:76s;animation-delay:-38s}
+.about-page .about-journey{justify-content:center}
+.about-page .about-journey-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(14px,2.5vw,32px)}
+.about-page .journey-art{display:grid;place-items:center;aspect-ratio:3/4;padding:clamp(18px,3vw,42px);border:1px solid rgba(239,233,216,.12);border-radius:14px;background:rgba(14,32,42,.72)}
+.about-page .journey-art img{width:100%;height:100%;max-height:280px;object-fit:contain}
+.about-page .about-team{justify-content:center}
+.about-page .about-team-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2.5vw,32px)}
+.about-page .team-card{min-width:0;padding:clamp(18px,3vw,32px);border:1px solid rgba(239,233,216,.12);border-radius:14px;background:rgba(14,32,42,.78)}
+.about-page .team-mark{display:grid;place-items:center;width:clamp(72px,10vw,112px);aspect-ratio:1;border:1px solid rgba(214,166,94,.45);border-radius:50%;background:rgba(214,166,94,.1);color:#d6a65e;font:700 clamp(24px,3vw,36px)/1 Quicksand,Inter,sans-serif}
+.about-page .team-card h3{margin-top:18px;font-size:clamp(18px,2vw,24px)}
+.about-page .about-awards{justify-content:center}
+.about-page .certificate-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,3vw,36px);width:100%;align-items:center}
+.about-page .certificate-card{min-width:0;padding:clamp(12px,2vw,22px);border:1px solid rgba(214,166,94,.3);border-radius:14px;background:rgba(14,32,42,.82)}
+.about-page .certificate-card img{display:block;width:100%;height:clamp(180px,30vw,340px);object-fit:contain;background:#fff;border-radius:6px}
+.about-page .about-journey>p{margin-bottom:148px}
+.about-page .about-cta{align-items:center;text-align:center}
+.about-page .about-cta h2{font-size:clamp(38px,5vw,64px)}
+
+@media(max-width:900px){
+  html{scroll-padding-top:68px}
+  .feature-section{min-height:calc(100svh - 68px)}
+  .how-page .how-hero,.about-page .about-hero{min-height:calc(100svh - 68px)}
+  .feature-header{min-height:68px;padding:10px 20px}
+  .feature-menu-toggle{display:grid}
+  .feature-nav{position:absolute;left:0;right:0;top:100%;display:none;align-items:stretch;flex-direction:column;gap:0;padding:8px 20px 18px;background:rgba(18,21,11,.98);border-bottom:1px solid rgba(214,166,94,.28);box-shadow:0 18px 28px rgba(0,0,0,.3)}
+  .feature-header.nav-open .feature-nav{display:flex}
+  .feature-nav a{padding:12px 4px;white-space:normal}
+  .feature-nav a[aria-current=page]{border-bottom:0}
+  .feature-nav .feature-login{margin:0}
+  .feature-nav a.feature-nav-cta{align-self:flex-start;margin-top:8px;padding:10px 16px}
+  .feature-section{padding:100px 24px 64px}
+  .product-page .product-hero{min-height:calc(100svh - 68px);padding-top:100px}
+  .product-hero-art-wrap{inset:0 0 0 25%;opacity:.48}
+  .product-page .product-hero-art{right:-8%;top:18%;width:76vw;height:66%}
+  .product-page .product-hero-copy{max-width:620px}
+  .product-page .product-overview{padding:100px 24px 64px}
+  .product-page .product-overview-copy{width:min(440px,100%);margin:clamp(120px,19vh,170px) 0 0 auto}
+  .product-page .kit-section{padding:100px 28px 64px}
+  .product-page .kit-bg-art{left:28%;width:72%;height:100%;opacity:.24}
+  .product-page .product-demo{grid-template-columns:1fr}
+  .product-page .product-spec-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .product-page .product-spec-grid>div:nth-child(odd){border-left:0}
+  .product-page .product-spec-grid>div:nth-child(n+3){border-top:1px solid rgba(239,233,216,.1)}
+  .applications-page .applications-hero-copy{margin-left:clamp(0px,12vw,140px)}
+  .applications-page .application-role{padding-top:100px}
+  .applications-page .application-copy{max-width:680px}
+  .applications-page .application-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .applications-page .limits-grid{grid-template-columns:1fr}
+  .how-page .how-hero-copy{padding:clamp(240px,36vh,340px) 36px 56px}
+  .how-page .how-steps{padding-top:104px}
+  .how-page .how-step-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .how-page .how-limit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .about-page .about-journey-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  html{scroll-padding-top:68px}
+  .feature-header{padding-inline:16px}
+  .feature-page [data-kit-content]{padding-top:68px}
+  .feature-section{min-height:calc(100svh - 68px);padding:92px 20px 56px}
+  .feature-sun{top:86px;right:24px;width:58px;height:58px;opacity:.72}
+  .product-page .product-hero{min-height:calc(100svh - 68px);padding:100px 20px 56px}
+  .product-page .product-hero h1{max-width:11ch;font-size:clamp(38px,11vw,52px)}
+  .product-hero-art-wrap{left:18%;opacity:.34}
+  .product-page .product-hero-art{right:-24%;top:22%;width:100vw;height:56%}
+  .product-page .product-hero-copy>div{flex-wrap:wrap}
+  .product-page .product-overview{padding:92px 20px 56px}
+  .product-page .product-overview>svg{opacity:.2}
+  .product-page .product-overview-copy{width:100%;margin:clamp(80px,14vh,130px) 0 0 auto;padding-top:0}
+  .product-page .product-overview-copy h2{font-size:32px}
+  .product-page .product-overview-copy>div{gap:10px}
+  .product-page .product-overview-copy>div>span:first-child{width:auto;font-size:25px}
+  .product-page .kit-section{padding:92px 20px 56px}
+  .product-page .kit-bg-art{left:18%;width:82%;opacity:.18}
+  .product-page .kit-section-copy{max-width:none}
+  .product-page .kit-section ul{padding-left:0}
+  .product-page .product-demo{padding:92px 20px 56px}
+  .product-page .product-specs{padding:92px 20px 56px}
+  .product-page .product-spec-grid{grid-template-columns:1fr}
+  .product-page .product-spec-grid>div{padding:20px 4px}
+  .product-page .product-spec-grid>div+div{border-left:0;border-top:1px solid rgba(239,233,216,.1)}
+  .product-page .product-cta{padding:92px 20px 56px}
+  .applications-page .application-hero{padding:100px 20px 36px}
+  .applications-page .applications-hero-copy{margin:0;padding:0}
+  .applications-page .applications-hero-copy h1{font-size:clamp(36px,10vw,48px)}
+  .applications-page .application-role-nav{position:relative;left:auto;right:auto;bottom:auto;margin-top:38px;gap:8px 16px;font-size:15px}
+  .applications-page .application-role{padding:92px 20px 56px}
+  .applications-page .applications-hero-art{transform:scale(1.1)}
+  .applications-page .application-art video{opacity:.52}
+  .applications-page .role-overlay{background:rgba(18,21,11,.66)}
+  .applications-page .application-copy h2{font-size:34px}
+  .applications-page .application-stock-credit{right:16px;bottom:14px}
+  .applications-page .application-facts{grid-template-columns:1fr;gap:14px}
+  .applications-page .application-limits{padding:92px 20px 56px}
+  .applications-page .limits-grid{gap:18px}
+  .applications-page .applications-cta{padding:92px 20px 56px}
+  .applications-page .applications-cta .cta-actions{display:flex;flex-direction:column;align-items:flex-start}
+  .how-page .how-hero{min-height:calc(100svh - 68px)}
+  .how-page .how-hero-copy{padding:clamp(210px,32vh,290px) 20px 54px}
+  .how-page .how-hero-copy h1{font-size:clamp(36px,10vw,48px)}
+  .how-page .how-steps{padding:72px 20px 40px}
+  .how-page .how-steps h2{font-size:32px}
+  .how-page .how-signal{max-height:120px;margin:18px 0!important}
+  .how-page .how-step-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px!important}
+  .how-page .how-demo{grid-template-columns:1fr;padding:92px 20px 56px}
+  .how-page .how-video-wrap{transform:none}
+  .how-page .how-limitations{padding:92px 16px 56px}
+  .how-page .how-limitations-card{padding:24px 20px}
+  .how-page .how-limit-grid{grid-template-columns:1fr;gap:20px}
+  .how-page .how-cta{padding:92px 20px 56px}
+  .about-page .about-hero{padding:112px 20px 64px}
+  .about-page .about-hero-copy{padding:0}
+  .about-page .about-hero-copy h1{font-size:clamp(38px,10vw,50px)}
+  .about-page .about-hero svg{opacity:.48}
+  .about-page .about-stat{padding:90px 20px 56px}
+  .about-page .about-stat-number{font-size:clamp(64px,18vw,110px)}
+  .about-page .about-stat p{font-size:clamp(18px,5vw,24px)}
+  .about-page .about-stat-context{font-size:14px}
+  .about-page .about-journey{padding:92px 20px 56px}
+  .about-page .about-journey-grid{grid-template-columns:1fr 1fr;gap:12px}
+  .about-page .journey-art{height:clamp(120px,32vw,150px);aspect-ratio:auto;padding:16px}
+  .about-page .journey-art img{width:100%;height:100%;max-height:none;object-fit:contain}
+  .about-page .about-journey>p{margin-top:20px;margin-bottom:32px}
+  .about-page .about-team{padding:92px 20px 56px}
+  .about-page .about-team-grid{grid-template-columns:1fr}
+  .about-page .team-card{display:flex;align-items:center;gap:16px}
+  .about-page .team-card h3{margin:0}
+  .about-page .certificate-grid{grid-template-columns:1fr}
+  .about-page .about-awards{padding:92px 20px 56px}
+  .about-page .certificate-card img{height:clamp(130px,21vh,160px);max-height:none}
+  .about-page .about-cta{padding:92px 20px 56px}
+}
+@media(min-width:701px) and (max-width:900px){
+  .about-page .about-journey-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .about-page .journey-art{height:clamp(140px,18vw,170px);aspect-ratio:auto}
+}
+@media(max-width:600px) and (max-height:740px){
+  .feature-section{padding-top:76px;padding-bottom:40px}
+  .applications-page .application-hero{padding-top:76px;padding-bottom:24px}
+  .applications-page .applications-hero-copy h1{font-size:clamp(32px,9vw,40px)}
+  .applications-page .application-role-nav{margin-top:20px;gap:6px 12px;font-size:14px}
+  .applications-page .application-role{padding-top:68px;padding-bottom:28px}
+  .applications-page .application-copy .mt-10{margin-top:18px!important}
+  .applications-page .application-facts{gap:10px}
+  .product-page .product-overview{padding-top:72px;padding-bottom:32px}
+  .product-page .product-overview-copy{margin-top:clamp(40px,8vh,60px)}
+  .product-page .product-demo{padding-top:72px;padding-bottom:32px;gap:20px}
+  .product-page .product-specs{padding-top:72px;padding-bottom:32px}
+  .product-page .product-spec-grid{margin-top:24px!important}
+  .how-page .how-hero-copy{padding:clamp(140px,26vh,180px) 20px 34px}
+  .how-page .how-hero-copy h1{font-size:clamp(32px,9vw,40px)}
+  .how-page .how-hero-copy>p{font-size:14px}
+  .how-page .how-steps{padding-top:40px;padding-bottom:24px}
+  .how-page .how-steps h2{font-size:24px}
+  .how-page .how-signal{max-height:72px;margin:8px 0!important}
+  .how-page .how-step-grid{margin-top:8px!important;gap:8px}
+  .how-page .how-step-grid>div>p:first-child{font-size:26px}
+  .how-page .how-step-grid h3{margin-top:6px;font-size:18px}
+  .how-page .how-step-grid p:last-child{font-size:12px;line-height:1.3}
+  .how-page .how-demo{padding-top:48px;padding-bottom:24px;gap:12px}
+  .how-page .how-demo h2{font-size:28px}
+  .how-page .how-limitations{padding-top:64px;padding-bottom:24px}
+  .how-page .how-limitations-card{padding:18px 16px}
+  .how-page .how-limitations-card .mt-16{margin-top:20px!important}
+  .how-page .how-limitations-card h2{font-size:28px}
+  .how-page .how-limit-grid{gap:12px}
+  .how-page .how-limit-grid p{font-size:16px}
+  .about-page .about-journey{padding-top:72px;padding-bottom:40px}
+  .about-page .about-awards{padding-top:56px;padding-bottom:32px}
+  .about-page .about-journey>p{margin-bottom:24px}
+  .about-page .about-awards>p:first-child{margin-bottom:24px}
+  .about-page .about-awards>p:last-child{margin-top:16px}
+  .about-page .certificate-card img{height:clamp(100px,18vh,120px)}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  body.night-page::before,body.night-page::after{animation:none}
+  .feature-page *, .feature-page *::before,.feature-page *::after{animation:none!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+}
+@media(max-width:600px) and (max-height:600px){
+  html{scroll-snap-type:y proximity}
+}
+
+/* schematic hero + assembly figure */
+.product-page .product-hero-art{opacity:.8;filter:none;-webkit-mask-image:radial-gradient(closest-side,#000 50%,transparent 100%);mask-image:radial-gradient(closest-side,#000 50%,transparent 100%)}
+/* real product photo as kit backdrop (black device on dark ground, so lifted and kept clear of the copy) */
+.product-page .kit-bg-art.kit-photo{inset:0 0 0 52%;width:48%;opacity:.9;filter:brightness(1.9) contrast(1.05)}
+@media(max-width:900px){.product-page .kit-bg-art.kit-photo{inset:0 0 0 28%;width:72%;opacity:.3}}
+@media(max-width:600px){.product-page .kit-bg-art.kit-photo{inset:0 0 0 18%;width:82%;opacity:.22}}
+/* real prototype photos in journey tiles: fill the tile instead of floating small */
+.about-page .journey-art{position:relative;aspect-ratio:auto;height:clamp(200px,24vw,280px);padding:0;overflow:hidden}
+.about-page .journey-art img{position:absolute;inset:12px;width:calc(100% - 24px);height:calc(100% - 24px);max-height:none;object-fit:contain;border-radius:8px}
+@media(max-width:600px){.about-page .journey-art{aspect-ratio:auto;height:clamp(120px,36vw,160px)}.about-page .journey-art img{inset:8px;width:calc(100% - 16px);height:calc(100% - 16px)}}
+
+/* Snap scrolling on every feature page: the page itself snaps, nested wrappers never trap the wheel. */
+html{scroll-snap-type:y mandatory}
+.feature-page,.product-panels,.applications-panels,.how-panels,.about-panels{scroll-snap-type:none!important}
+.feature-section{scroll-snap-align:start;scroll-snap-stop:normal}
+@media(max-width:820px){html{scroll-snap-type:y proximity}}
+/* Premium kit: a real photograph rather than a cut-out, so no brightening; fade its left edge into the page. */
+.product-page .kit-bg-art.kit-photo.kit-photo-scene{inset:0 0 0 40%;width:60%;object-fit:cover;object-position:center;opacity:.55;filter:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 38%);mask-image:linear-gradient(90deg,transparent 0,#000 38%)}
+@media(max-width:900px){.product-page .kit-bg-art.kit-photo.kit-photo-scene{inset:0 0 0 28%;width:72%;opacity:.35}}
+@media(max-width:600px){.product-page .kit-bg-art.kit-photo.kit-photo-scene{inset:0 0 0 18%;width:82%;opacity:.25}}
+
+/* five-box journey: highlight the current product, let it span the row when columns drop to 2 */
+.about-page .journey-art-current{border-color:rgba(214,166,94,.55);box-shadow:0 0 0 1px rgba(214,166,94,.18),0 18px 40px rgba(0,0,0,.28)}
+.about-page .journey-art-current img{object-fit:contain}
+@media(max-width:900px){.about-page .about-journey-grid>div:last-child{grid-column:1/-1}.about-page .about-journey-grid>div:last-child .journey-art{height:clamp(200px,52vw,320px)}}
+
+/* Team portraits (about page) */
+.about-page .team-photo{display:block;width:100%;aspect-ratio:1;object-fit:cover;object-position:center 20%;border-radius:12px;border:1px solid rgba(214,166,94,.45);background:#12150b}
+.about-page .team-card h3{margin-top:18px}
+@media(max-width:600px){.about-page .team-photo{width:84px;height:84px;flex:0 0 84px;aspect-ratio:1;border-radius:50%}}
+/* Real photo behind the Standard Kit */
+.product-page #kit-standard .kit-bg-art.kit-photo.kit-photo-scene{opacity:.7;object-position:center}

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en" class="snap-scroll"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Enquire, Pricing & Support | VoltGuard</title><meta name="description" content="Request a VoltGuard quotation, ask about a pilot or bulk order, and read answers to common questions. Pricing and availability are not yet confirmed."><meta name="robots" content="index,follow,max-image-preview:large"><meta name="theme-color" content="#12150b">
+<link rel="canonical" href="https://voltguard.in/enquire/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="VoltGuard"><meta property="og:title" content="Enquire, Pricing & Support | VoltGuard"><meta property="og:description" content="Request a VoltGuard quotation, ask about a pilot or bulk order, and read answers to common questions. Pricing and availability are not yet confirmed."><meta property="og:url" content="https://voltguard.in/enquire/"><meta property="og:image" content="https://voltguard.in/og-image.jpg"><meta property="og:image:alt" content="The VoltGuard non-contact AC voltage detector prototype"><meta property="og:locale" content="en_IN">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/transition.css"></head>
+<body class="inner"><a class="skip" href="#main">Skip to content</a>
+<nav class="site-nav" aria-label="Primary">
+  <a class="logo" href="../" aria-label="VoltGuard home"><svg width="20" height="24" viewBox="0 0 20 24" aria-hidden="true"><path fill="none" stroke="#d6a65e" stroke-width="1.6" d="M10 1 19 4v7c0 6-4 10-9 12C5 21 1 17 1 11V4z"/><path d="M11 5 6 13h4l-1 6 5-8h-4z" fill="#d6a65e"/></svg>VoltGuard</a>
+  <div class="links"><a href="../product/">Product</a><a href="../applications/">Applications</a><a href="../how-it-works/">How it works</a><a href="../about/">About</a><a href="../enquire/" aria-current="page">Enquire</a><a class="btn acct" href="../login/">Log in</a><a class="btn p" href="../enquire/">Request a quote</a>
+  <button type="button" class="mnav-btn" id="mnavBtn" aria-expanded="false" aria-controls="mnav" aria-label="Open menu"><svg width="20" height="14" viewBox="0 0 20 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1 1h18M1 7h18M1 13h18"/></svg></button></div>
+</nav>
+<div class="mnav" id="mnav" role="dialog" aria-label="Menu"><a href="../">Home</a><a href="../product/">Product</a><a href="../applications/">Applications</a><a href="../how-it-works/">How it works</a><a href="../about/">About</a><a href="../enquire/" aria-current="page">Enquire</a><a href="../login/">Log in / My account</a><a href="../enquire/">Request a quote</a></div>
+<button type="button" class="mnav-btn mnav-x" id="mnavX" aria-label="Close menu"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 2l12 12M14 2 2 14"/></svg></button>
+<main id="main">
+<header class="page-head"><div class="wrap">
+  <p class="eyebrow">Pricing, enquiries &amp; support</p>
+  <h1>Ask us about VoltGuard.</h1>
+  <p class="lede">VoltGuard is a prototype heading towards a pilot run. Pricing and availability are not yet confirmed, so every route below starts with an enquiry.</p>
+</div></header>
+
+<section class="sec" id="pricing" aria-labelledby="pr-h"><div class="wrap">
+  <p class="eyebrow">Pricing</p><h2 id="pr-h">Request a quotation.</h2>
+  <p class="lede">No retail, subscription or bulk prices have been set. The team will confirm availability and a quotation after your enquiry.</p>
+  <div class="kits three" style="margin-top:28px">
+    <article class="kit"><h3>Individual</h3><p class="muted">One or a few units.</p><a class="btn" href="#enquiry" data-pick="individual">Enquire about a purchase</a></article>
+    <article class="kit"><h3>Bulk</h3><p class="muted">Departments, utilities, NGOs.</p><a class="btn" href="#enquiry" data-pick="bulk">Request a bulk quotation</a></article>
+    <article class="kit"><h3>Pilot</h3><p class="muted">Field trial with your team.</p><a class="btn" href="#enquiry" data-pick="pilot">Discuss a pilot</a></article>
+  </div>
+</div></section>
+
+<section class="sec alt" id="enquiry" aria-labelledby="en-h"><div class="wrap split" style="align-items:start">
+  <div>
+    <p class="eyebrow">Enquiry form</p><h2 id="en-h">Tell us what you need.</h2>
+    <p>We ask only for what is needed to reply.</p>
+    <div class="notice warn" id="formNotice" role="status">This form is not yet connected to a backend or email service, so nothing will be sent. See the integration note in <code>assets/api.js</code>.</div>
+  </div>
+  <form id="enqForm" novalidate>
+    <style>#enqForm label{display:block;font-size:14px;margin:0 0 6px;color:var(--muted)}#enqForm .f{margin-bottom:18px}#enqForm input,#enqForm select,#enqForm textarea{width:100%;background:#12150b;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font:16px Inter,sans-serif}#enqForm input:focus,#enqForm select:focus,#enqForm textarea:focus{outline:2px solid var(--gold);outline-offset:1px}#enqForm .err{color:var(--danger);font-size:13px;margin-top:4px;display:none}#enqForm .bad .err{display:block}#enqForm .bad input,#enqForm .bad select,#enqForm .bad textarea{border-color:var(--danger)}#enqForm .hp{position:absolute;left:-9999px}</style>
+    <div class="f"><label for="f-type">Enquiry type</label><select id="f-type" name="type"><option value="individual">Individual purchase</option><option value="bulk">Bulk purchase</option><option value="pilot">Pilot partnership</option><option value="general">General enquiry</option><option value="support">Technical support</option></select></div>
+    <div class="f"><label for="f-name">Name</label><input id="f-name" name="name" autocomplete="name" required><div class="err">Please enter your name.</div></div>
+    <div class="f"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required><div class="err">Please enter a valid email address.</div></div>
+    <div class="f" data-for="bulk pilot"><label for="f-org">Organisation</label><input id="f-org" name="organisation" autocomplete="organization"></div>
+    <div class="f" data-for="individual bulk"><label for="f-kit">Kit of interest</label><select id="f-kit" name="kit"><option value="">Not sure yet</option><option value="standard">Standard Kit</option><option value="premium">Premium Kit</option></select></div>
+    <div class="f" data-for="bulk"><label for="f-qty">Approximate quantity</label><input id="f-qty" name="quantity" inputmode="numeric"></div>
+    <div class="f"><label for="f-msg">Message</label><textarea id="f-msg" name="message" rows="5" required></textarea><div class="err">Please add a short message.</div></div>
+    <div class="f hp" aria-hidden="true"><label for="f-web">Leave empty</label><input id="f-web" name="website" tabindex="-1" autocomplete="off"></div>
+    <div class="f"><label style="display:flex;gap:10px;align-items:flex-start;color:var(--fg)"><input type="checkbox" id="f-ok" name="consent" style="width:auto;margin-top:5px" required><span>I agree that my details may be used to reply to this enquiry. <a href="../legal/privacy/">Privacy policy</a> (draft, pending approval).</span></label><div class="err">Please confirm to continue.</div></div>
+    <button class="btn p" type="submit">Send enquiry</button>
+    <p id="formResult" role="status" aria-live="polite" style="margin-top:16px"></p>
+  </form>
+</div></section>
+
+<section class="sec" id="support" aria-labelledby="su-h"><div class="wrap">
+  <p class="eyebrow">Support</p><h2 id="su-h">Guides and information.</h2>
+  <dl class="spec">
+    <div><dt>Product information</dt><dd><a href="../product/">Features, tested range and specifications</a></dd></div>
+    <div><dt>How it works and safety</dt><dd><a href="../how-it-works/">Principle, limitations and intended use</a></dd></div>
+    <div><dt>User guide</dt><dd class="tbc">Placeholder: to be published once approved by the team</dd></div>
+    <div><dt>Calibration information</dt><dd class="tbc">Placeholder: no calibration procedure has been confirmed</dd></div>
+    <div><dt>Warranty information</dt><dd class="tbc">Placeholder: <a href="../legal/warranty/">terms not yet confirmed</a></dd></div>
+  </dl>
+</div></section>
+
+<section class="sec alt" id="faq" aria-labelledby="fq-h"><div class="wrap" style="max-width:860px">
+  <p class="eyebrow">FAQ</p><h2 id="fq-h">Frequently asked questions.</h2>
+  <details class="acc"><summary>What is VoltGuard?</summary><div>A prototype non-contact AC electric-field detector that gives field teams an early warning that a conductor or fence nearby may be live.</div></details>
+  <details class="acc"><summary>How does it work?</summary><div>An antenna tuned to 50 Hz senses the field, an ESP32 reads it, and the result is shown on a ten-level LED bar, a buzzer and an OLED screen. <a href="../how-it-works/">Details.</a></div></details>
+  <details class="acc"><summary>Who is it for?</summary><div>Forest patrols, linemen and electrical field teams, disaster response and municipal crews, construction sites and wildlife organisations. <a href="../applications/">See applications.</a></div></details>
+  <details class="acc"><summary>What range has it been tested at?</summary><div>The team reports prototype tests from 240 V to 33 kV AC. This is not a certified or guaranteed operating range.</div></details>
+  <details class="acc"><summary>What are its limitations?</summary><div>It is a warning aid. It cannot confirm equipment is de-energised, does not replace approved isolation and testing procedures, and its readings are electric-field strength, not voltage.</div></details>
+  <details class="acc"><summary>Is it certified?</summary><div>No. It is not a certified voltage tester. Competition placings are not certification. Certification is planned for the pilot phase.</div></details>
+  <details class="acc"><summary>Can I buy one?</summary><div>Not yet as a general product. A pilot run is planned. Use the form above to ask about availability and a quotation.</div></details>
+  <details class="acc"><summary>What kits are there?</summary><div>A Standard Kit and a Premium Kit are planned. Contents and prices are not yet confirmed. <a href="../product/#kits">Kit options.</a></div></details>
+  <details class="acc"><summary>Can it log readings and sync to an account?</summary><div><span class="tag plan">Planned</span> Saving readings on the device and uploading them later is a proposed feature and is not in the current prototype. How devices will connect (Wi-Fi, phone hotspot or Bluetooth) has not been decided. Uploaded history would be shown after the fact and is not a live alarm.</div></details>
+</div></section>
+
+<section class="sec" id="contact" aria-labelledby="ct-h"><div class="wrap">
+  <p class="eyebrow">Contact</p><h2 id="ct-h">Contact routes.</h2>
+  <dl class="spec">
+    <div><dt>Email</dt><dd class="tbc">To be confirmed</dd></div>
+    <div><dt>Telephone</dt><dd class="tbc">To be confirmed</dd></div>
+    <div><dt>Address</dt><dd class="tbc">To be confirmed</dd></div>
+  </dl>
+  <div class="notice warn" style="margin-top:28px"><strong>Warning aid only.</strong> VoltGuard is a prototype, not a certified voltage tester, and does not replace approved isolation and testing procedures.</div>
+</div></section>
+
+</main>
+<footer class="site-footer"><div class="wrap"><div class="foot-grid">
+<div><a class="logo" href="../" style="font:600 18px Quicksand;color:#d6a65e;text-decoration:none">VoltGuard</a><p style="margin-top:10px;max-width:34ch">Non-contact AC voltage detector prototype for field teams.</p></div>
+<div><h2>Explore</h2><a href="../product/">Product</a><a href="../applications/">Applications</a><a href="../how-it-works/">How it works &amp; safety</a><a href="../about/">About</a></div>
+<div><h2>Support</h2><a href="../enquire/#pricing">Pricing &amp; quotes</a><a href="../enquire/#faq">FAQ</a><a href="../enquire/#contact">Contact</a><a href="../login/">Log in</a></div>
+<div><h2>Legal</h2><a href="../legal/privacy/">Privacy policy</a><a href="../legal/terms/">Terms &amp; conditions</a><a href="../legal/warranty/">Warranty</a><a href="../legal/data/">Data &amp; account terms</a></div>
+</div><p class="foot-note"><strong>Safety:</strong> VoltGuard is a prototype under development and a warning aid only. It is not a certified voltage tester, cannot confirm that equipment is de-energised, and does not replace approved isolation and testing procedures.</p></div></footer>
+<div class="vgk" id="kitNav"><div class="vgk-menu" id="kitMenu" role="menu" aria-label="I work as">
+<p class="vgk-head" role="presentation">I work as&hellip;</p>
+<a role="menuitem" href="../product/#kit-standard">Household / home use<small>Standard Kit</small></a>
+<a role="menuitem" href="../product/#kit-standard">Rural / village<small>Standard Kit</small></a>
+<a role="menuitem" href="../product/#kit-premium">Forest guard / department<small>Premium Kit</small></a>
+<a role="menuitem" href="../product/#kit-premium">Lineman / utility crew<small>Premium Kit</small></a>
+<a role="menuitem" href="../product/#kit-premium">Industrial / railway<small>Premium Kit</small></a>
+<hr class="vgk-sep"><a role="menuitem" href="../how-it-works/">How it works<small>Field to alert</small></a></div>
+<button type="button" class="vgk-btn" id="kitBtn" aria-expanded="false" aria-haspopup="menu" aria-controls="kitMenu" aria-label="Explore kits"><span class="vgk-label" aria-hidden="true">Explore kits</span><span class="vgk-icon" aria-hidden="true"><svg width="22" height="26" viewBox="0 0 22 26" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11 1v6"/><rect x="4.5" y="7" width="13" height="18" rx="2.6"/><path d="M8 11h2.2M8 14h2.2M8 17h2.2M8 20h2.2" stroke-width="1.6"/><circle cx="13.7" cy="18.4" r="1.2"/></svg></span></button></div>
+<script src="../assets/site.js" defer></script>
+<script src="../assets/firebase-config.js" defer></script>
+<script src="../assets/vg-firebase.js" defer></script>
+<script src="../assets/api.js" defer></script>
+<script src="../assets/enquire.js" defer></script>
+</body></html>

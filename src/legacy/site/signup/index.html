@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sign up | VoltGuard</title><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#12150b">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/portal.css"><link rel="stylesheet" href="../assets/auth-card.css"></head>
+<body class="inner auth" data-page="signup">
+<header class="feature-header">
+  <a class="feature-brand" href="../" aria-label="VoltGuard home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"></path><path d="M13 7l-3 6h4l-3 5"></path></svg>VoltGuard</a>
+  <nav class="feature-nav" id="feature-nav" aria-label="Main navigation">
+    <a href="../product/">Product</a><a href="../applications/">Applications</a><a href="../how-it-works/">How it works</a><a href="../about/">About</a><a href="../enquire/">Enquire</a><a class="feature-login" href="../login/">Log in</a><a class="feature-nav-cta" href="../enquire/">Request a pilot</a>
+  </nav>
+  <button class="feature-menu-toggle" type="button" aria-expanded="false" aria-controls="feature-nav" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"></path></svg></button>
+</header>
+<div class="auth-stage"><div class="auth-shell"><aside class="auth-art" aria-hidden="true"><div class="aa-bg"></div><div class="aa-in"><a class="logo" href="../"><svg width="20" height="24" viewBox="0 0 20 24" aria-hidden="true"><path fill="none" stroke="#d6a65e" stroke-width="1.6" d="M10 1 19 4v7c0 6-4 10-9 12C5 21 1 17 1 11V4z"/><path d="M11 5 6 13h4l-1 6 5-8h-4z" fill="#d6a65e"/></svg>VoltGuard</a><div class="aa-copy"><p class="aa-kick">VoltGuard accounts</p><h2>Every reading your units log, in one place.</h2><ul><li><b>Personal</b><span>Register your own devices, review uploaded logs and get support.</span></li><li><b>Organisations</b><span>Fleet health, unusual readings and team access for forest departments, utilities and field crews.</span></li></ul></div><p class="aa-foot">VoltGuard is a warning aid, not a certified voltage tester.</p></div></aside>
+<main class="auth-main"><div class="auth-card"><div class="m-logo"><a class="logo" href="../"><svg width="20" height="24" viewBox="0 0 20 24" aria-hidden="true"><path fill="none" stroke="#d6a65e" stroke-width="1.6" d="M10 1 19 4v7c0 6-4 10-9 12C5 21 1 17 1 11V4z"/><path d="M11 5 6 13h4l-1 6 5-8h-4z" fill="#d6a65e"/></svg>VoltGuard</a></div>
+<h1>Create your account</h1><p class="auth-sub">For VoltGuard owners. Register your units and see their logs once they sync.</p>
+<button class="btn g-btn" type="button" id="googleBtn"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>Sign up with Google</span></button>
+<div class="or"><span>or with email</span></div>
+<form id="authForm" novalidate>
+<div class="fld"><label for="nm">Full name</label><input id="nm" type="text" autocomplete="name" maxlength="80"><div class="em">Tell us your name.</div></div>
+<div class="fld"><label for="em">Email</label><input id="em" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com"><div class="em">Enter a valid email address.</div></div>
+<div class="fld"><label for="pw">Password</label><div class="pw-wrap"><input id="pw" type="password" autocomplete="new-password"><button class="pw-eye" type="button" aria-label="Show password" data-eye><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div><div class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="hint" id="pwHint">At least 8 characters. Mix in numbers and symbols to make it stronger.</div><div class="em">Use at least 8 characters.</div></div>
+<div class="fld"><label for="pw2">Confirm password</label><input id="pw2" type="password" autocomplete="new-password"><div class="em">Passwords don&rsquo;t match.</div></div>
+<label class="chk fld" id="termsFld"><input type="checkbox" id="terms"><span>I agree to the <a href="../legal/terms/">terms</a> and <a href="../legal/privacy/">privacy policy</a>.</span><div class="em">Please accept the terms to continue.</div></label>
+<button class="btn p submit" type="submit"><span class="spin" aria-hidden="true"></span><span class="lbl">Create account</span></button>
+</form>
+<p id="authMsg" class="auth-msg" role="status" aria-live="polite"></p>
+<p class="alt">Already have an account? <a href="../login/">Log in</a></p>
+</div></main></div></div>
+<script src="../assets/feature-pages.js"></script><script src="../assets/firebase-config.js"></script><script src="../assets/vg-firebase.js"></script><script src="../assets/api.js"></script><script src="../assets/portal-api.js"></script><script src="../assets/portal.js"></script></body></html>

@@ -1,0 +1,175 @@
+rules_version = '2';
+// VoltGuard Firestore security rules. Structure is documented in FIREBASE_SCHEMA.md.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function myEmail() { return request.auth.token.email.lower(); }
+    function memberDoc(org) { return get(/databases/$(database)/documents/orgs/$(org)/members/$(me())); }
+    function isMember(org) {
+      return signedIn() && exists(/databases/$(database)/documents/orgs/$(org)/members/$(me()))
+        && memberDoc(org).data.status == 'Active';
+    }
+    function hasRole(org, roles) { return isMember(org) && memberDoc(org).data.role in roles; }
+    function isAdmin(org) { return hasRole(org, ['Admin']); }
+    function canManage(org) { return hasRole(org, ['Admin', 'Manager']); }
+    function onlyChanges(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+
+    // ---------- Locations (Part 3) ----------
+    // Every location / alias write must be in the same batch as a +1 on orgs/{org}.locationVersion,
+    // so devices know their cached list (GET /api/device/v1/locations) is out of date.
+    function orgDoc(org) { return /databases/$(database)/documents/orgs/$(org); }
+    function bumpsLocationVersion(org) {
+      return getAfter(orgDoc(org)).data.get('locationVersion', 0) == get(orgDoc(org)).data.get('locationVersion', 0) + 1;
+    }
+    function locPath(org, code) { return /databases/$(database)/documents/orgs/$(org)/locations/$(code); }
+    // Same format as js/locations.js CODE_RE and the Device API.
+    function isLocCode(c) { return c is string && c.matches('^[A-Z0-9][A-Z0-9._-]{0,31}$'); }
+    function validLocation(org, code) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['code', 'name', 'type', 'parentCode', 'mapId', 'x', 'y', 'active', 'createdAt', 'createdBy', 'updatedAt', 'updatedBy'])
+        && isLocCode(code) && d.code == code
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 64
+        && d.type in ['division', 'line', 'pole', 'machine', 'fence', 'location', 'other']
+        && d.active is bool
+        && (d.parentCode == null || (isLocCode(d.parentCode) && d.parentCode != code && existsAfter(locPath(org, d.parentCode))))
+        && ((d.x == null && d.y == null && d.mapId == null)
+            || (d.x is number && d.y is number && d.x >= 0 && d.x <= 1 && d.y >= 0 && d.y <= 1
+                && d.mapId is string && exists(/databases/$(database)/documents/orgs/$(org)/maps/$(d.mapId))))
+        && d.updatedBy == me();
+    }
+    function validMap(org, mapId) {
+      let d = request.resource.data;
+      return mapId.matches('^[A-Za-z0-9_-]{1,64}$')
+        && d.keys().hasOnly(['name', 'imagePath', 'contentType', 'size', 'width', 'height', 'imageVersion', 'createdAt', 'createdBy', 'updatedAt', 'updatedBy'])
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 80
+        && d.imagePath is string && d.imagePath.matches('orgs/' + org + '/maps/' + mapId + '/[0-9]+[.](png|jpg|webp)')
+        && d.contentType in ['image/png', 'image/jpeg', 'image/webp']
+        && d.size is int && d.size > 0 && d.size <= 10485760
+        && d.imageVersion is int && d.imageVersion >= 1
+        && d.updatedBy == me();
+    }
+
+    // ---------- Personal accounts (customer portal) ----------
+    match /users/{uid} {
+      allow read, create: if signedIn() && me() == uid;
+      // orgId can only be set to an organisation the user is an active member of
+      allow update: if signedIn() && me() == uid
+        && (!('orgId' in request.resource.data) || request.resource.data.orgId == resource.data.get('orgId', null)
+            || request.resource.data.orgId == null || isMember(request.resource.data.orgId)
+            || exists(/databases/$(database)/documents/orgs/$(request.resource.data.orgId)/members/$(uid)));
+
+      match /devices/{serial} {
+        allow read, delete: if signedIn() && me() == uid;
+        allow create: if signedIn() && me() == uid
+          && get(/databases/$(database)/documents/deviceRegistry/$(serial)).data.ownerUid == uid;
+        allow update: if signedIn() && me() == uid && onlyChanges(['name']);
+      }
+      match /records/{id} {
+        allow read: if signedIn() && me() == uid;   // written by the device sync backend (Admin SDK)
+      }
+      match /notifications/{id} {
+        allow read: if signedIn() && me() == uid;
+        allow update: if signedIn() && me() == uid && onlyChanges(['read']);
+      }
+      match /tickets/{id} {
+        allow read: if signedIn() && me() == uid;
+        allow create: if signedIn() && me() == uid
+          && request.resource.data.status == 'Open'
+          && request.resource.data.subject is string && request.resource.data.subject.size() <= 200
+          && request.resource.data.message is string && request.resource.data.message.size() <= 5000;
+      }
+    }
+
+    // One document per serial number, so a unit can only belong to one person.
+    match /deviceRegistry/{serial} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.ownerUid == me();
+      allow delete: if signedIn() && resource.data.ownerUid == me();
+    }
+
+    // ---------- Organisations (fleet dashboard) ----------
+    match /orgs/{org} {
+      allow read: if isMember(org);
+      allow update: if (isAdmin(org) && onlyChanges(['name', 'type', 'settings']))
+        // location-list version: +1 only, by anyone who may edit locations
+        || (canManage(org) && onlyChanges(['locationVersion'])
+            && request.resource.data.locationVersion == resource.data.get('locationVersion', 0) + 1);
+
+      match /members/{uid} {
+        allow read: if isMember(org);
+        // joining from an invite sent to the signed-in email address
+        allow create: if signedIn() && me() == uid
+          && get(/databases/$(database)/documents/invites/$(myEmail())).data.orgId == org
+          && request.resource.data.role == get(/databases/$(database)/documents/invites/$(myEmail())).data.role
+          && request.resource.data.status == 'Active';
+        allow update: if isAdmin(org)
+          || (isMember(org) && me() == uid && onlyChanges(['name', 'prefs', 'lastActiveAt']));
+      }
+      match /teams/{id}  { allow read: if isMember(org); allow write: if isAdmin(org); }
+      match /sites/{id}  { allow read: if isMember(org); allow write: if isAdmin(org); }   // legacy abstract map (read-only in the new UI)
+
+      // Institution reference maps. Image files live in Storage (storage.rules); only Admins upload.
+      match /maps/{mapId} {
+        allow read: if isMember(org);
+        allow create: if isAdmin(org) && validMap(org, mapId) && request.resource.data.createdBy == me();
+        allow update: if isAdmin(org) && validMap(org, mapId)
+          && request.resource.data.createdAt == resource.data.createdAt && request.resource.data.createdBy == resource.data.createdBy;
+        allow delete: if isAdmin(org);
+      }
+      // Doc ID = immutable location code.
+      match /locations/{code} {
+        allow read: if isMember(org);
+        allow create: if canManage(org) && validLocation(org, code) && bumpsLocationVersion(org)
+          && !exists(/databases/$(database)/documents/orgs/$(org)/locationAliases/$(code));
+        allow update: if canManage(org) && validLocation(org, code) && bumpsLocationVersion(org)
+          && request.resource.data.code == resource.data.code
+          && request.resource.data.get('createdAt', null) == resource.data.get('createdAt', null);
+        allow delete: if canManage(org) && bumpsLocationVersion(org);
+      }
+      // Old or mistyped codes that should resolve to a real location. Create/delete only.
+      match /locationAliases/{alias} {
+        allow read: if isMember(org);
+        allow create: if canManage(org) && bumpsLocationVersion(org) && isLocCode(alias)
+          && request.resource.data.keys().hasOnly(['targetCode', 'note', 'createdAt', 'createdBy'])
+          && isLocCode(request.resource.data.targetCode) && request.resource.data.targetCode != alias
+          && existsAfter(locPath(org, request.resource.data.targetCode))
+          && !exists(locPath(org, alias))
+          && request.resource.data.note is string && request.resource.data.note.size() <= 200
+          && request.resource.data.createdBy == me();
+        allow delete: if canManage(org) && bumpsLocationVersion(org);
+      }
+      // Per-location counters, written only by the Device API (Admin SDK).
+      match /locationStats/{code} { allow read: if isMember(org); }
+      match /devices/{id} {
+        allow read: if isMember(org);
+        allow create, update: if canManage(org);
+      }
+      match /records/{id} {
+        allow read: if isMember(org);   // created by the device sync backend (Admin SDK)
+        allow update: if canManage(org)
+          && onlyChanges(['review', 'note', 'reviewedBy', 'reviewedByUid', 'reviewedAt']);
+      }
+      match /syncs/{id}      { allow read: if isMember(org); }
+      match /alertState/{id} { allow read: if isMember(org); allow write: if canManage(org); }
+      match /audit/{id} {
+        allow read: if isMember(org);
+        allow create: if isMember(org) && request.resource.data.uid == me();   // append-only
+      }
+    }
+
+    // Pending invitations, keyed by lower-case email address.
+    match /invites/{email} {
+      allow read: if signedIn() && (myEmail() == email || isAdmin(resource.data.orgId));
+      allow create, update: if signedIn() && isAdmin(request.resource.data.orgId);
+      allow delete: if signedIn() && (myEmail() == email || isAdmin(resource.data.orgId));
+    }
+
+    // Website enquiry form: anyone can submit, nobody can read from the browser.
+    match /enquiries/{id} {
+      allow create: if request.resource.data.keys().size() <= 20
+        && request.resource.data.status == 'new';
+    }
+  }
+}
